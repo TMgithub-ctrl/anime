@@ -2266,6 +2266,44 @@ async function noteToNachweis(noteId) {
 }
 
 /* ---------- Liste ---------- */
+
+/* ---------- Arbeitsnachweis-Vorlagen: Namen + Baustellendaten merken ---------- */
+async function anVorlagen() { return (await DB.get('kv', 'an-vorlagen')) || []; }
+async function saveAnVorlage(n) {
+  const list = await anVorlagen(); const names = n.rows.filter(r => r.name).map(r => r.name.split(/\s+/)[0]);
+  const def = [n.bauvorhaben || S.p.name, names.join(', ')].filter(Boolean).join(' – ');
+  const name = prompt('Name der Vorlage:', def); if (name == null) return;
+  const v = { id: uid(), name: name.trim() || def, pid: S.p.id, pname: S.p.name, created: Date.now(),
+    kunde: n.kunde || '', bauvorhaben: n.bauvorhaben || '', adresse: n.adresse || '',
+    rows: n.rows.filter(r => r.name || r.role).map(r => ({ name: r.name, role: r.role })),
+    anfahrtStd: n.anfahrtStd || '', anfahrtAnteilig: !!n.anfahrtAnteilig, km: n.km || '', kmAnteilig: !!n.kmAnteilig };
+  const same = list.findIndex(x => x.name.toLowerCase() === v.name.toLowerCase());
+  if (same >= 0) { if (!confirm(`Vorlage „${list[same].name}“ überschreiben?`)) return; v.id = list[same].id; list[same] = v; } else list.push(v);
+  await DB.put('kv', list, 'an-vorlagen'); toast(`Vorlage „${esc(v.name)}“ gespeichert – beim nächsten „+ Neuer Arbeitsnachweis“ auswählbar`, 3500);
+}
+function applyAnVorlage(n, v) {
+  for (const k of ['kunde', 'bauvorhaben', 'adresse']) if (v[k]) n[k] = v[k];
+  if (v.rows?.length) n.rows = v.rows.map(r => ({ name: r.name, role: r.role, h: Array(7).fill(''), z: {} }));
+  for (const k of ['anfahrtStd', 'anfahrtAnteilig', 'km', 'kmAnteilig']) if (v[k] !== undefined && v[k] !== '') n[k] = v[k];
+  n.vorlage = v.name; return n;
+}
+async function newNachweisChooser() {
+  const list = (await anVorlagen()).sort((a, b) => (b.pid === S.p.id) - (a.pid === S.p.id) || a.name.localeCompare(b.name, 'de'));
+  if (!list.length) return openNachweis(await newNachweis(), true);
+  openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:18px">Neuer Arbeitsnachweis</div><button class="x" id="avx">×</button></div>
+    <button class="btn block" id="avLeer" style="margin-bottom:12px">Ohne Vorlage</button>
+    <h3>Aus Vorlage</h3>
+    ${list.map(v => `<div class="card entry" data-av="${v.id}" style="padding:10px 12px"><div class="grow"><b>${esc(v.name)}</b>
+      <div class="w">${esc([v.kunde, v.bauvorhaben].filter(Boolean).join(' · ') || 'ohne Kunde')}${v.rows?.length ? ' · ' + esc(v.rows.map(r => r.name).filter(Boolean).join(', ')) : ''}${v.pid !== S.p.id ? ' · <i>von ' + esc(v.pname || 'anderer Baustelle') + '</i>' : ''}</div></div>
+      <button class="nsx" data-avdel="${v.id}" title="Vorlage löschen">✕</button></div>`).join('')}
+    <p class="small muted">Vorlagen speicherst du im Arbeitsnachweis mit „Als Vorlage speichern“. Übernommen werden Kunde, Bauvorhaben, Adresse, Namen mit Rolle, An-/Abfahrt und km – keine Stunden, keine Beschreibung.</p>`);
+  $('#avx').onclick = closeSheet;
+  $('#avLeer').onclick = async () => openNachweis(await newNachweis(), true);
+  document.querySelectorAll('[data-av]').forEach(el => el.onclick = async ev => { if (ev.target.closest('[data-avdel]')) return; const v = list.find(x => x.id === el.dataset.av); openNachweis(applyAnVorlage(await newNachweis(), v), true); });
+  document.querySelectorAll('[data-avdel]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const v = list.find(x => x.id === b.dataset.avdel); if (!confirm(`Vorlage „${v.name}“ löschen?`)) return;
+    await DB.put('kv', (await anVorlagen()).filter(x => x.id !== v.id), 'an-vorlagen'); newNachweisChooser(); });
+}
+
 function renderNachweisListe(m) {
   const list = nFilter('an', S.nachweise || []).slice().sort((a, b) => (b.week || '').localeCompare(a.week || '') || (+b.nr || 0) - (+a.nr || 0));
   m.insertAdjacentHTML('beforeend', vorlagenCard('an') + `<button class="btn primary block" id="anNew" style="margin-bottom:12px">+ Neuer Arbeitsnachweis</button>
@@ -2274,7 +2312,7 @@ function renderNachweisListe(m) {
         <div class="w">${esc(n.kunde || n.bauvorhaben || '')}${h ? ' · ' + fmtH(h) + ' Std' : ''}${n.sig ? ' · unterschrieben' : ''}${n.aufmassAt ? ' · im Aufmaß' : ''}${n.sent?.length ? ' · versendet ✓' : ''}</div></div></div>`; }).join('')
       : (S.nachweise || []).length ? '<div class="empty">In dieser Woche keine Arbeitsnachweise.</div>' : '<div class="empty">Noch keine Arbeitsnachweise. Lege einen neuen an – oder öffne eine Notiz und tippe auf „Als Arbeitsnachweis“.</div>'}
     <button class="btn block" id="anFirma" style="margin-top:6px">Firmenkopf &amp; Texte</button>`);
-  $('#anNew').onclick = async () => openNachweis(await newNachweis(), true);
+  $('#anNew').onclick = () => newNachweisChooser();
   m.querySelectorAll('[data-an]').forEach(el => el.onclick = () => openNachweis(S.nachweise.find(x => x.id === el.dataset.an)));
   $('#anFirma').onclick = openFirma;
   wireVorlagenCard('an', renderNotizen);
@@ -2315,7 +2353,7 @@ function openNachweis(n, isNew) {
     <div id="anSig">${n.sig ? `<img src="${n.sig.img}" style="max-height:60px;max-width:220px;background:#fff;border-radius:6px;padding:3px 8px"><div class="small muted">${fmtDateShort(n.sig.date)}${n.sig.name ? ' · ' + esc(n.sig.name) : ''}</div>` : '<div class="small muted">noch nicht unterschrieben</div>'}</div>
     <div class="row" style="margin-top:8px"><button class="btn grow" id="anSign">${n.sig ? 'Neu unterschreiben' : 'Kunde unterschreiben lassen'}</button>${n.sig ? '<button class="btn danger" id="anUnsign">Entfernen</button>' : ''}</div>
     <div class="target" id="anAufm" style="margin-top:16px"></div>
-    <div class="row" style="margin-top:14px"><button class="btn primary grow" id="anSave">Speichern</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary grow" id="anSave">Speichern</button><button class="btn" id="anTpl" title="Namen und Baustellendaten als Vorlage merken">Als Vorlage</button></div>
     <button class="btn block" id="anDoc" style="margin-top:8px">Word-Datei erzeugen (eure Vorlage)</button>
     <button class="btn block" id="anPdf" style="margin-top:8px">PDF erzeugen</button>
     <div id="anOut"></div>
@@ -2351,6 +2389,7 @@ function openNachweis(n, isNew) {
     const nm = prompt('Name des Kunden (optional):', n.sig?.name || '') || ''; n.sig = { img, date: todayISO(), name: nm.trim() }; await saveNachweis(n); openNachweis(n); toast('Unterschrift übernommen'); }); };
   if ($('#anUnsign')) $('#anUnsign').onclick = async () => { read(); n.sig = null; await saveNachweis(n); openNachweis(n); };
   $('#anSave').onclick = async () => { read(); await saveNachweis(n); toast('Arbeitsnachweis gespeichert'); };
+  $('#anTpl').onclick = async () => { read(); await saveAnVorlage(n); };
   if ($('#anDel')) $('#anDel').onclick = async () => {
     const linked = S.entries.filter(e => e.anId === n.id);
     if (!confirm(`Arbeitsnachweis ${anLabel(n)} löschen?${linked.length ? `\n${linked.length} übernommene Aufmaß-Einträge werden ebenfalls gelöscht.` : ''}`)) return;
@@ -4530,7 +4569,7 @@ function bufToB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i =
 function b64ToBuf(s) { const bin = atob(s); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b.buffer; }
 async function saveBackup() {
   const { template, lvPdf, ...rest } = S.p;
-  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: template ? bufToB64(template) : null, lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'),
+  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: template ? bufToB64(template) : null, lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'), anVorlagen: await anVorlagen(),
     vorlagen: Object.fromEntries(Object.entries(await getVorlagen()).map(([k, v]) => [k, { ...v, buf: bufToB64(v.buf) }])) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const name = `Aufmass-Backup_${S.p.name.replace(/[^\wäöüÄÖÜß-]+/g, '_')}_${todayISO()}.json`;
@@ -4558,6 +4597,7 @@ function restoreBackup() {
       for (const { jpg, pdfB64, ...n } of (data.plaene || [])) await DB.put('plaene', { ...n, projectId: p.id, blob: new Blob([b64ToBuf(jpg)], { type: 'image/jpeg' }), ...(pdfB64 ? { pdf: new Blob([b64ToBuf(pdfB64)], { type: 'application/pdf' }) } : {}) });
       if (data.vorlagen && Object.keys(data.vorlagen).length) await DB.put('kv', Object.fromEntries(Object.entries(data.vorlagen).map(([k, v]) => [k, { ...v, buf: b64ToBuf(v.buf) }])), 'vorlagen:' + p.id);
       if (data.firma && !(await DB.get('kv', 'firma'))) await DB.put('kv', data.firma, 'firma');
+      if (data.anVorlagen?.length) { const have = await anVorlagen(); const ids = new Set(have.map(v => v.id)); await DB.put('kv', [...have, ...data.anVorlagen.filter(v => !ids.has(v.id))], 'an-vorlagen'); }
       Sync.dirty(p.id);
       await DB.put('kv', p.id, 'current'); await loadAll(); render(); toast(`Backup geladen: ${data.entries.length} Einträge`);
     } catch (err) { alert('Backup konnte nicht geladen werden: ' + (err.message || err)); }
