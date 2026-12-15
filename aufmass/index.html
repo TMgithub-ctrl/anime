@@ -158,6 +158,15 @@ details.long div{white-space:pre-wrap;margin-top:6px;max-height:260px;overflow:a
 #lvbBody details.lvt>summary{padding:11px 12px 11px 20px;font-weight:600}
 #lvbBody details.lvb>summary::before,#lvbBody details.lvt>summary::before{content:'›';display:inline-block;transition:transform .15s;color:var(--muted);font-weight:700;width:10px}
 #lvbBody details[open].lvb>summary::before,#lvbBody details[open].lvt>summary::before{transform:rotate(90deg)}
+#pgBody details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
+#pgBody details>summary::-webkit-details-marker{display:none}
+#pgBody details.lvb{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel);overflow:hidden}
+#pgBody details.lvb>summary{padding:12px;font-weight:700;background:var(--panel2)}
+#pgBody details.lvt{border-top:1px solid var(--line)}
+#pgBody details.lvt>summary{padding:11px 12px 11px 20px;font-weight:600}
+#pgBody details.lvb>summary::before,#pgBody details.lvt>summary::before{content:'›';display:inline-block;transition:transform .15s;color:var(--muted);font-weight:700;width:10px}
+#pgBody details[open].lvb>summary::before,#pgBody details[open].lvt>summary::before{transform:rotate(90deg)}
+#pgBody details.lvt .pgpos{padding-left:20px;padding-right:12px}#pgBody details.lvb>.pgpos{padding-left:12px;padding-right:12px}#pgBody>.pgpos:first-of-type{border-top:0}
 #lvbBody details.lvp{border-top:1px solid var(--line);padding:9px 12px 9px 32px}
 #lvbBody details.lvp>summary{align-items:flex-start}
 #lvbBody details[open].lvp{background:var(--panel2)}
@@ -169,6 +178,34 @@ details.long div{white-space:pre-wrap;margin-top:6px;max-height:260px;overflow:a
 .lvwe{display:flex;gap:10px;align-items:center;padding:8px 11px;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
 .hcr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.hcr:first-child{border-top:0}
 .hcdot{width:10px;height:10px;border-radius:50%;flex:none}.hcr a{color:var(--accent)}
+.rpov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.rphead{display:flex;gap:8px;align-items:center;margin-bottom:8px}.rphead .i{min-width:0}
+.rpv{flex:1;height:auto;min-height:0}
+.rpfoot{padding:10px 4px 0}
+.rpin{position:absolute;width:0;height:0}
+.rpin span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(var(--inv,1));white-space:nowrap;background:var(--info);color:#fff;font:600 12.5px/1.2 -apple-system,system-ui,sans-serif;padding:5px 9px;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;display:flex;gap:6px;align-items:center}
+.rpin span i{font-style:normal;background:#fff;color:var(--info);border-radius:8px;padding:0 5px;font-size:11.5px;font-weight:700}
+.rpin.sel span{background:var(--ok)}.rpin.sel span i{color:var(--ok)}.rpin.tmp span{background:var(--accent)}.rpin.leer span{opacity:.75}
+#fotoOv{position:fixed;inset:0;z-index:70;background:#000;display:none;align-items:center;justify-content:center}
+#fotoOv img{max-width:100%;max-height:100%;object-fit:contain}
+.fobar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:600}
+.fobar button,.fonav{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;width:42px;height:42px;font-size:20px}
+.fonav{position:absolute;top:50%;transform:translateY(-50%)}.fonav.l{left:10px}.fonav.r{right:10px}
+.pgbar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.pgbar i{display:block;height:100%;background:var(--ok)}.pgbar.big{height:12px;border-radius:6px;margin-top:10px}
+.pgbig{font-size:34px;font-weight:800;line-height:1}
+.pgpos{display:flex;gap:10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}
+.pgp{white-space:nowrap;font-size:14px}.pgp.okc{color:var(--ok)}
+.pgsum{white-space:nowrap;margin-left:8px;font-size:13.5px}
+#pgBody summary .grow{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;min-width:0}
+.stnav{gap:8px;margin:4px 0 6px}.stnav .btn{min-width:46px}
+.stp{padding:12px 14px}.stp summary{display:flex;gap:10px;align-items:center;list-style:none;cursor:pointer}.stp summary::-webkit-details-marker{display:none}
+.stbig{font-size:24px;font-weight:800;white-space:nowrap}.stbig span{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px}
+.stwk{display:flex;margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.stday{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:14px}.stday .std{width:64px;flex:none;color:var(--muted)}.stday[data-bid]{cursor:pointer}
+#remind{margin:0 0 10px}
+.rmd{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:8px 8px 8px 10px;margin-bottom:8px;font-size:14px;font-weight:600}
+.rmi{font-size:18px}.rmgo{min-height:34px;padding:4px 10px;font-size:13px;flex:none}
+.rmx{border:0;background:none;color:var(--muted);font-size:15px;padding:6px;cursor:pointer;flex:none}
 .lvbar{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden;max-width:180px}.lvbar i{display:block;height:100%;background:var(--ok)}
 .seg:has(> button:nth-child(5)) button{font-size:12px;padding:8px 1px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .segn{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--accent-text);font-size:11px;line-height:16px}
@@ -409,7 +446,7 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('aufmass-app', 8);
+      const r = indexedDB.open('aufmass-app', 9);
       r.onupgradeneeded = () => {
         const d = r.result; const has = n => d.objectStoreNames.contains(n);
         if (!has('projects')) d.createObjectStore('projects', { keyPath: 'id' });
@@ -423,6 +460,7 @@ const DB = {
         if (!has('berichte')) { const bt = d.createObjectStore('berichte', { keyPath: 'id' }); bt.createIndex('projectId', 'projectId'); }
         if (!has('plaene')) { const pl = d.createObjectStore('plaene', { keyPath: 'id' }); pl.createIndex('projectId', 'projectId'); }
         if (!has('aufgaben')) { const ag = d.createObjectStore('aufgaben', { keyPath: 'id' }); ag.createIndex('projectId', 'projectId'); }
+        if (!has('fotos')) { const fo = d.createObjectStore('fotos', { keyPath: 'id' }); fo.createIndex('projectId', 'projectId'); fo.createIndex('pe', ['projectId', 'entryId']); }
       };
       r.onsuccess = () => { this.db = r.result; res(); };
       r.onerror = () => rej(r.error);
@@ -1142,6 +1180,7 @@ async function loadAll() {
   const cur = await DB.get('kv', 'current');
   S.p = S.projects.find(x => x.id === cur) || S.projects[0] || null;
   if (S.p) { buildIndex(S.p); S.entries = await DB.byProject(S.p.id); S.notes = await DB.notesOf(S.p.id); S.nachweise = await DB.nachweiseOf(S.p.id); S.bestellungen = await DB.bestellungenOf(S.p.id); S.berichte = await DB.berichteOf(S.p.id); S.aufgaben = await DB.aufgabenOf(S.p.id); S.plaene = null; await dropAnEntries(); updateUse(); } else { S.notes = []; S.nachweise = []; S.bestellungen = []; S.berichte = []; S.aufgaben = []; S.plaene = null; }
+  await Fotos.refresh();
 }
 const stripIdx = p => ({ ...p, _roomNorm: undefined, _use: undefined, _roomVocab: undefined, positions: p.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r) });
 async function saveProject(p) { p.metaHash = null; await DB.put('projects', stripIdx(p)); Sync.dirty(p.id); }
@@ -1266,7 +1305,7 @@ async function snapshotLocal(pid) {
   await DB.put('snapshots', { key, pid, date, saved: Date.now(), entries: [...m.values()], notes: [...nm.values()] });
 }
 /** Änderung an Einträgen gemerkt -> lokale Tagessicherung + Server */
-const changed = () => { if (!S.p) return; updateUse(); Sync.dirty(S.p.id); Aufmass.soon(); };
+const changed = () => { if (!S.p) return; updateUse(); Sync.dirty(S.p.id); Aufmass.soon(); GSich.soon(); };
 function syncInfo() {
   if (!S.p) return { cls: 'hidden', txt: '' };
   const st = Sync.st[S.p.id] || {};
@@ -1458,7 +1497,7 @@ function renderSetup(opts = {}) {
     2. Unter <b>Erfassen</b> Position suchen, Menge und Raum eintragen – täglich, direkt auf der Baustelle.<br>
     3. Unter <b>Blätter</b> siehst du live, wo jeder Eintrag in der Excel landet.<br>
     4. Unter <b>Export</b> die ausgefüllte Aufmaß-Datei erzeugen und ans Büro schicken.<br><br>
-    Schon Daten gesichert? <a href="#" id="sSrv">Vom Server wiederherstellen</a> · <a href="#" id="sRestore">Backup-Datei laden</a></div>`}`;
+    Schon Daten gesichert? <a href="#" id="sGs">Aus Google-Sicherung</a> · <a href="#" id="sSrv">Vom Pi</a> · <a href="#" id="sRestore">Backup-Datei laden</a></div>`}`;
   m.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { S.setupMode = b.dataset.sm; renderSetup(opts); });
   const fx = $('#sX'), fp = $('#sP');
   fx.onchange = () => $('#sXn').textContent = fx.files[0]?.name || 'Datei wählen …';
@@ -1466,6 +1505,7 @@ function renderSetup(opts = {}) {
   if ($('#sCancel')) $('#sCancel').onclick = () => { S.tab = opts.replace ? 'export' : S.tab; render(); };
   if ($('#sRestore')) $('#sRestore').onclick = ev => { ev.preventDefault(); restoreBackup(); };
   if ($('#sSrv')) $('#sSrv').onclick = ev => { ev.preventDefault(); openServerRestore(); };
+  if ($('#sGs')) $('#sGs').onclick = ev => { ev.preventDefault(); openGoogleRestore(); };
   $('#sGo').onclick = async () => {
     const msg = $('#sMsg'), prog = $('#sProg'), bar = prog.firstElementChild;
     msg.className = 'hint'; msg.textContent = '';
@@ -1809,8 +1849,9 @@ function renderErfassen() {
     <div class="search"><input class="i" id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Position suchen, z. B. nym 3x1,5" value="${esc(S.q || '')}"></div>
     <div id="qInfo"></div>
     <div id="res"></div>
-    <div class="row" style="margin-top:14px;gap:8px"><button class="btn grow" id="lvbBtn">📖 LV durchblättern</button><button class="btn grow" id="impBtn">Text einfügen</button></div>`;
-  $('#lvbBtn').onclick = () => openLvBrowser();
+    <button class="btn block" id="lvbBtn" style="margin-top:14px">📖 LV durchblättern</button>
+    <div class="row" style="margin-top:8px;gap:8px"><button class="btn grow" id="pgBtn">📊 Fortschritt</button><button class="btn grow" id="impBtn">Text einfügen</button></div>`;
+  $('#lvbBtn').onclick = () => openLvBrowser(); $('#pgBtn').onclick = () => openFortschritt();
   const q = $('#q');
   const run = () => {
     S.q = q.value; const box = $('#res'), info = $('#qInfo');
@@ -1835,6 +1876,8 @@ function renderErfassen() {
     openEntryForm({ pos: r.dataset.pos, qty: nl ? nl.qty : S.qQty, raum: nl ? (nl.raum || undefined) : S.qRaum, date: nl?.date, noteText: nl ? 'Notiz: ' + nl.line : undefined,
       onSaved: nl ? async rec => { const m = S.notes.find(z => z.id === nl.noteId); if (m) { m.handled = { ...(m.handled || {}), [nl.key]: rec.id }; await saveNote(m); } S.noteLink = null; S.q = ''; } : undefined }); } };
   $('#impBtn').onclick = openImport;
+  if (S.pendRaum) $('#qInfo').insertAdjacentHTML('afterbegin', `<p class="hint" style="margin:0 0 8px">Raum <b>${esc(S.pendRaum)}</b> ist vorgemerkt <a href="#" id="prX">✕</a></p>`), $('#prX').onclick = ev => { ev.preventDefault(); S.pendRaum = null; renderErfassen(); };
+  paintReminders();
 }
 
 /* ----- Eingabeformular (neu / bearbeiten) ----- */
@@ -1869,7 +1912,9 @@ function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').styl
 function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
   const x = posMap().get(entry ? entry.pos : pos); if (!x) return;
   const t = posTitle(S.p, x.pos); const lr = lastRaum();
+  const pr = !entry && !raum && S.pendRaum ? S.pendRaum : null; if (pr) raum = pr;
   const e = entry || { id: null, pos: x.pos, qty: qty ?? '', expr: qty != null ? String(qty).replace('.', ',') : '', raum: raum || lr.raum, sk: raum ? '' : lr.sk, date: date || todayISO(), note: noteText || '' };
+  const eid = entry?.id || uid();
   const lvLong = S.p.lv?.pos?.[x.pos]?.long || S.p.lv?.pos?.[x.pos.replace(/[a-z]+$/i, '')]?.long || (x.fullText !== x.text ? x.fullText : '');
   const done = erfasst(x.pos) - (entry ? entry.qty : 0);
   openSheet(`
@@ -1885,11 +1930,12 @@ function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
     <div class="hint" id="fqh">Mehrere Stücke addieren: 12+8+15</div>
     <div class="hint" id="fmin"></div>
     <label class="f">Raum</label>
-    <input class="i" id="fr" autocomplete="off" value="${esc(e.raum)}" placeholder="aus dem Raumbuch">
+    <div class="row" style="gap:8px"><input class="i grow" id="fr" autocomplete="off" value="${esc(e.raum)}" placeholder="aus dem Raumbuch"><button class="btn" id="frPlan" type="button" title="Raum im Plan wählen" style="padding:6px 12px;flex:none">🗺</button></div>
     <div class="sugg hidden" id="frs"></div><div class="hint" id="frh"></div>
     <div class="row"><div class="grow"><label class="f">Stromkreis (optional)</label><input class="i" id="fs" autocomplete="off" value="${esc(e.sk)}"></div>
       <div style="width:44%"><label class="f">Datum</label><input class="i" id="fd" type="date" value="${esc(e.date)}"></div></div>
     <label class="f">Notiz (optional, nur in der App)</label><input class="i" id="fn" value="${esc(e.note || '')}">
+    <label class="f">Fotos <span class="muted">(nur in der App – kommen nicht in die Excel)</span></label><div class="agph" id="ffo"></div>
     <div class="target" id="ftg"></div>
     <div class="row" style="margin-top:14px">
       ${entry ? '<button class="btn danger" id="fdel">Löschen</button>' : ''}
@@ -1917,6 +1963,8 @@ function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
     } else $('#ftg').innerHTML = '<span class="muted">Ziel in der Excel wird angezeigt, sobald Menge und Raum da sind.</span>';
   };
   roomSuggest(fr, $('#frs'), rooms, check);
+  const ff = fotoField($('#ffo'), entry);
+  $('#frPlan').onclick = () => openRaumPicker({ current: fr.value.trim(), onPick: r => { fr.value = r; check(); } });
   [fq, fr, fs, $('#fd')].forEach(el => el.addEventListener('input', check)); check();
   $('#fplus').onclick = () => { fq.value = fq.value.replace(/\+$/, '') + '+'; fq.focus(); check(); };
   $('#fx').onclick = closeSheet;
@@ -1930,9 +1978,9 @@ function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
     const v = evalExpr(fq.value);
     if (v == null || v === 0) { $('#fqh').className = 'hint warn'; $('#fqh').textContent = 'Bitte eine Menge eingeben.'; fq.focus(); return; }
     if (!fr.value.trim() && !fs.value.trim()) { $('#frh').className = 'hint warn'; $('#frh').textContent = 'Raum oder Stromkreis wird benötigt.'; fr.focus(); return; }
-    const rec = { ...(entry || {}), id: entry?.id || uid(), projectId: S.p.id, pos: x.pos, qty: v, expr: fq.value.trim(), raum: fr.value.trim(), sk: fs.value.trim(),
+    const rec = { ...(entry || {}), id: eid, projectId: S.p.id, pos: x.pos, qty: v, expr: fq.value.trim(), raum: fr.value.trim(), sk: fs.value.trim(),
       date: $('#fd').value || todayISO(), note: $('#fn').value.trim(), status: entry?.status || 'offen', created: entry?.created || Date.now(), updated: Date.now() };
-    await DB.put('entries', rec); changed();
+    await DB.put('entries', rec); await ff.save(S.p.id, rec.id); changed(); if (pr) S.pendRaum = null;
     S.entries = S.entries.filter(o => o.id !== rec.id).concat(rec); S.lastEntryId = rec.id; S.exportRes = null;
     if (S.p.manual && rec.raum && !(S.p.rooms || []).includes(rec.raum)) { S.p.rooms = [...(S.p.rooms || []), rec.raum]; S.p._roomNorm = null; S.p._roomVocab = null; await saveProject(S.p); }   // neue Räume merken
     const pl = layout(S.p, weekEntries(weekOf(rec.date).key)).place[rec.id];
@@ -2070,7 +2118,8 @@ function weekBar(kind, all) {
     ${hidden ? `<span class="small muted" style="white-space:nowrap">${hidden} ausgeblendet</span>` : ''}</div>`;
 }
 function wireWeekBar(m) { const sel = m.querySelector('#nwSel'); if (sel) sel.onchange = () => { S.nWeek = sel.value; try { localStorage.setItem('aufmass-nweek', sel.value); } catch { } renderNotizen(); }; }
-function renderNotizen() {
+function renderNotizen() { renderNotizen0(); paintReminders(); }
+function renderNotizen0() {
   const m = $('#main'); S.noteView ||= 'notes';
   const seg = `<div class="seg"><button data-nv="notes" class="${S.noteView === 'notes' ? 'on' : ''}">Notizen</button><button data-nv="bt" class="${S.noteView === 'bt' ? 'on' : ''}">Berichte</button><button data-nv="an" class="${S.noteView === 'an' ? 'on' : ''}">Nachweise</button><button data-nv="be" class="${S.noteView === 'be' ? 'on' : ''}">Bestellung</button><button data-nv="todo" class="${S.noteView === 'todo' ? 'on' : ''}">To-do${(S.aufgaben || []).some(a => a.status !== 'erledigt') ? ` <span class="segn">${(S.aufgaben || []).filter(a => a.status !== 'erledigt').length}</span>` : ''}</button></div>`;
   const wireSeg = () => m.querySelectorAll('[data-nv]').forEach(b => b.onclick = () => { S.noteView = b.dataset.nv; renderNotizen(); });
@@ -2877,7 +2926,7 @@ function renderListe() {
     ${[...days].map(([d, es]) => `<div class="day"><b>${fmtDate(d)} <span class="muted small" style="font-weight:600">· ${fmtMin(sumMinutes(es))}</span></b><button class="btn" data-share="${d}" style="min-height:34px;padding:5px 11px;font-size:13px">Teilen</button></div>
       <div class="card" style="padding:2px 14px">${es.map(e => { const x = posMap().get(e.pos); const pl = L.place[e.id];
         return `<div class="entry" data-id="${e.id}"><div class="grow"><div style="font-weight:600">${esc(x ? x.text : e.pos)}</div>
-          <div class="w">${esc(e.pos)} · ${esc(e.raum || '–')}${e.sk ? ' · SK ' + esc(e.sk) : ''}${pl ? ` · ${esc(pl.name)} Z${pl.row} ${pl.col}` : ''}${e.note && !e.note.startsWith('Import:') ? ' · ' + esc(e.note) : ''}</div></div>
+          <div class="w">${esc(e.pos)} · ${esc(e.raum || '–')}${e.sk ? ' · SK ' + esc(e.sk) : ''}${pl ? ` · ${esc(pl.name)} Z${pl.row} ${pl.col}` : ''}${e.note && !e.note.startsWith('Import:') ? ' · ' + esc(e.note) : ''}${S.fotoN?.get(e.id) ? ' · 📷 ' + S.fotoN.get(e.id) : ''}</div></div>
           <div class="m">${fmt(e.qty)} ${esc(x ? x.unit : '')}<div class="w">${minPerUnit(x) ? fmtMin(minutesOf(e)) : '–'}</div></div></div>`; }).join('')}</div>`).join('')}`;
   m.querySelector('.chips button.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   m.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { S.listWeek = b.dataset.wk; renderListe(); });
@@ -3382,7 +3431,7 @@ function renderBerichtListe(m) {
   const list = nFilter('bt', S.berichte || []).slice().sort((a, b) => (b.datum || '').localeCompare(a.datum || '') || b.created - a.created);
   const weeks = new Map(); for (const b of list) { const w = weekOf(b.datum); (weeks.get(w.key) || weeks.set(w.key, { w, items: [] }).get(w.key)).items.push(b); }
   const today = (S.berichte || []).find(b => b.datum === todayISO());
-  m.insertAdjacentHTML('beforeend', vorlagenCard('btb') + `<button class="btn primary block" id="btNew" style="margin-bottom:12px">${today ? 'Bericht von heute öffnen' : '+ Bautagesbericht für heute'}</button>
+  m.insertAdjacentHTML('beforeend', vorlagenCard('btb') + `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" id="btNew">${today ? 'Bericht von heute öffnen' : '+ Bautagesbericht für heute'}</button><button class="btn" id="btStd" title="Stunden pro Monat">⏱ Stunden</button></div>
     ${list.length ? [...weeks.values()].map(({ w, items }) => `<div class="row" style="margin:14px 2px 6px"><b class="grow">KW ${w.week} <span class="muted small">${dm(w.from)}–${dm(w.to)}${w.to.slice(0, 4)}</span></b>
         <button class="btn" data-btw="${w.key}" style="min-height:34px;padding:4px 10px;font-size:13px">Woche als Excel</button></div>
       ${items.map(b => { const h = berichtHours(b); const n = (b.rows || []).filter(r => r.text).length;
@@ -3392,6 +3441,7 @@ function renderBerichtListe(m) {
     <div id="btWOut"></div>`);
   wireVorlagenCard('btb', renderNotizen);
   $('#btNew').onclick = async () => openBericht(today || await newBericht(), !today);
+  $('#btStd').onclick = () => openStunden();
   m.querySelectorAll('[data-bt]').forEach(el => el.onclick = () => openBericht(S.berichte.find(x => x.id === el.dataset.bt)));
   m.querySelectorAll('[data-btw]').forEach(btn => btn.onclick = async () => {
     const items = weeks.get(btn.dataset.btw).items; const tpl = await getVorlage('btb');
@@ -3520,7 +3570,7 @@ async function helferLink() {
   const seen = new Set(); const items = [];
   for (const x of use) { const t = short(x); if (seen.has(t.toLowerCase())) continue; seen.add(t.toLowerCase()); items.push({ p: x.pos, t, u: /^st/i.test(x.unit) ? 'St' : /^h|std/i.test(x.unit) ? 'Std' : 'm' }); if (items.length >= 24) break; }
   const box = await DB.get('kv', 'helfer-box');
-  const cfg = { v: 1, pid: p.id, b: p.name, r: (p.rooms || []).slice(0, 1500), i: items, ...(box?.u ? { m: { u: box.u, t: box.write }, n: box.name || '' } : {}) };
+  const cfg = { v: 1, pid: p.id, b: p.name, r: (p.rooms || []).slice(0, 1500), i: items, ...(box?.u && box.write ? { m: { u: box.u, t: box.write }, n: box.name || '' } : {}) };
   const json = new TextEncoder().encode(JSON.stringify(cfg)); let data, pre = 'j';
   if (typeof CompressionStream !== 'undefined') { data = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); pre = 'z'; } else data = json;
   const b64 = bufToB64(data.buffer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -3624,39 +3674,6 @@ async function openHelferImport(d, onDone) {
 /* ---------- Helfer-Briefkasten: kostenloses Google-Skript im eigenen Google-Konto ----------
    Helfer schreiben nur hinein (Schreib-Schlüssel im Helfer-Link), lesen kann nur der Chef. Daten liegen im eigenen Google Drive. */
 const rndKey = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return bufToB64(a.buffer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-function boxScript(chef, write) {
-  return `// Aufmaß – Helfer-Briefkasten. Kostenlos, läuft in deinem Google-Konto, Daten im Ordner „Aufmass-Helfer-Briefkasten“ in deinem Drive.
-const CHEF = '${chef}';      // nur deine App kann lesen
-const SCHREIB = '${write}';  // steht im Helfer-Link, kann nur einwerfen
-const ORDNER = 'Aufmass-Helfer-Briefkasten';
-function ordner_() { const it = DriveApp.getFoldersByName(ORDNER); return it.hasNext() ? it.next() : DriveApp.createFolder(ORDNER); }
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doPost(e) {
-  try {
-    const m = JSON.parse(e.postData.contents);
-    if (m.k !== SCHREIB) return out_({ error: 'Schlüssel falsch' });
-    const txt = JSON.stringify(m.d || {}); if (txt.length > 400000) return out_({ error: 'zu groß' });
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    const ts = Math.max(Date.now(), Number(PropertiesService.getScriptProperties().getProperty('last') || 0) + 1);
-    PropertiesService.getScriptProperties().setProperty('last', String(ts)); lock.releaseLock();
-    ordner_().createFile(ts + '_' + String((m.d && m.d.helfer) || 'Helfer').replace(/[^A-Za-z0-9]/g, '_').slice(0, 30) + '.json', txt, 'application/json');
-    return out_({ ok: true, ts: ts });
-  } catch (err) { return out_({ error: String(err) }); }
-}
-function doGet(e) {
-  const p = (e && e.parameter) || {};
-  if (p.k !== CHEF) return out_({ error: 'Schlüssel falsch' });
-  if (p.ping) { ordner_(); return out_({ ok: true, ping: true }); }
-  const since = Number(p.since || 0), alt = Date.now() - 120 * 86400000, res = [];
-  const it = ordner_().getFiles();
-  while (it.hasNext()) { const f = it.next(); const ts = Number(f.getName().split('_')[0]) || 0;
-    if (ts && ts < alt) { f.setTrashed(true); continue; }          // nach 4 Monaten weg
-    if (ts > since) res.push({ ts: ts, d: JSON.parse(f.getBlob().getDataAsString()) }); }
-  res.sort(function (a, b) { return a.ts - b.ts; });
-  return out_({ ok: true, msgs: res.slice(0, 300) });
-}
-`;
-}
 const HelferBox = {
   busy: false, last: 0,
   async cfg() { return await DB.get('kv', 'helfer-box'); },
@@ -3700,8 +3717,8 @@ const HelferBox = {
 };
 async function openBoxSetup() {
   const old = await HelferBox.cfg(); const c = { chef: old?.chef || rndKey(), write: old?.write || rndKey(), u: old?.u || '', name: old?.name || '' };
-  openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:17px">Helfer automatisch übertragen</div><button class="x" id="bsx">×</button></div>
-    <p class="small muted">Ein kleiner „Briefkasten“ in <b>deinem</b> Google-Konto (kostenlos). Helfer werfen ihre Einträge ein, nur deine App kann sie lesen. Übernommen wird weiterhin erst, wenn du bestätigst. Einmal einrichten, ca. 5 Minuten – am besten am PC.</p>
+  openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:17px">Google-Konto verbinden</div><button class="x" id="bsx">×</button></div>
+    <p class="small muted">Ein kleines Skript in <b>deinem</b> Google-Konto (kostenlos) macht zwei Dinge: <b>automatische Sicherung</b> aller Baustellen in dein Google Drive und den <b>Helfer-Briefkasten</b> (Helfer werfen Einträge ein, nur deine App kann sie lesen, übernommen wird erst nach deiner Bestätigung). Einmal einrichten, ca. 5 Minuten – am besten am PC.${old?.u ? '<br><br><b>Schon eingerichtet?</b> Zum Aktualisieren: Code kopieren → im Skript alles ersetzen → speichern → Bereitstellen → <b>Bereitstellungen verwalten</b> → ✎ → Version: <b>Neue Version</b> → Bereitstellen. Die URL bleibt gleich.' : ''}</p>
     <ol class="small" style="padding-left:20px;line-height:1.55">
       <li>Code unten kopieren (Knopf).</li>
       <li><b>script.google.com</b> öffnen → <b>Neues Projekt</b> → alles im Editor löschen, Code einfügen → 💾 speichern.</li>
@@ -3715,22 +3732,24 @@ async function openBoxSetup() {
     <label class="f">Dein Name <span class="muted">(sieht der Helfer)</span></label><input class="i" id="bsN" value="${esc(c.name)}" placeholder="z. B. Tjade">
     <div class="row" style="margin-top:12px"><button class="btn grow" id="bsT">Testen</button><button class="btn primary grow" id="bsS">Speichern</button></div>
     <div id="bsOut"></div>
-    ${old?.u ? '<button class="btn danger block" id="bsDel" style="margin-top:14px">Briefkasten abschalten</button>' : ''}
-    <p class="small muted" style="margin-top:12px">Wichtig: Nach dem Einrichten den <b>Helfer-Link neu schicken</b> – erst der neue Link überträgt automatisch. Ohne Briefkasten geht weiter alles per Zip über WhatsApp.</p>`);
+    ${old?.u ? '<button class="btn danger block" id="bsDel" style="margin-top:14px">Google-Verbindung trennen</button>' : ''}
+    <p class="small muted" style="margin-top:12px">Für Helfer: Nach dem Einrichten den <b>Helfer-Link neu schicken</b> – erst der neue Link überträgt automatisch. Ohne Google geht weiter alles per Zip über WhatsApp.</p>`);
   $('#bsx').onclick = () => { closeSheet(); render(); };
   $('#bsCopy').onclick = async () => { try { await navigator.clipboard.writeText(boxScript(c.chef, c.write)); toast('Code kopiert'); } catch { $('#bsCode').closest('details').open = true; $('#bsCode').select(); toast('Bitte markierten Code kopieren'); } };
   const url = () => $('#bsU').value.trim();
   const test = async () => { const u = url(); if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { $('#bsOut').innerHTML = '<p class="hint warn">Die URL muss mit https://script.google.com/ anfangen und auf /exec enden.</p>'; return false; }
     $('#bsOut').innerHTML = '<p class="hint">Teste …</p>';
     try { const j = await (await fetch(`${u}?k=${encodeURIComponent(c.chef)}&ping=1`)).json();
-      if (j.ok) { $('#bsOut').innerHTML = '<p class="hint ok">Briefkasten antwortet ✓</p>'; return true; }
+      if (j.ok && (j.v || 1) < 2) { $('#bsOut').innerHTML = '<p class="hint warn">Das Skript antwortet, ist aber noch die alte Version (ohne Sicherung). Neuen Code einfügen und als <b>neue Version</b> bereitstellen (Bereitstellungen verwalten → ✎ → Neue Version).</p>'; return 'alt'; }
+      if (j.ok) { $('#bsOut').innerHTML = '<p class="hint ok">Google-Skript antwortet ✓</p>'; return true; }
       $('#bsOut').innerHTML = `<p class="hint warn">${j.error === 'Schlüssel falsch' ? 'Das Skript hat einen anderen Schlüssel – bitte den Code von hier nochmal einfügen und neu bereitstellen (Bereitstellungen verwalten → Bearbeiten → Neue Version).' : 'Fehler: ' + esc(j.error || '?')}</p>`; }
     catch (e) { $('#bsOut').innerHTML = '<p class="hint warn">Keine Antwort. Prüfe: „Zugriff: Jeder“ gewählt? URL vollständig kopiert?</p>'; }
     return false; };
   $('#bsT').onclick = test;
-  $('#bsS').onclick = async () => { if (!(await test())) return; await DB.put('kv', { ...c, u: url(), name: $('#bsN').value.trim() }, 'helfer-box');
-    toast('Briefkasten gespeichert – jetzt den Helfer-Link neu schicken', 4500); closeSheet(); render(); HelferBox.poll(); };
-  if ($('#bsDel')) $('#bsDel').onclick = async () => { if (!confirm('Briefkasten abschalten? Helfer müssen dann wieder per Zip schicken.')) return; await DB.del('kv', 'helfer-box'); closeSheet(); render(); };
+  $('#bsS').onclick = async () => { const t = await test(); if (!t) return; await DB.put('kv', { ...c, u: url(), name: $('#bsN').value.trim() }, 'helfer-box');
+    if (t === true) { GSich.g = { ...GSich.g, v2: true, on: GSich.g.on ?? true }; await DB.put('kv', GSich.g, 'gsich'); GSich.soon(1500); }
+    toast(t === true ? 'Google verbunden ✓ – die Sicherung läuft gleich los. Helfer bekommen den Briefkasten mit dem nächsten Helfer-Link.' : 'Gespeichert – für die Sicherung noch die neue Version bereitstellen', 5500); closeSheet(); render(); HelferBox.poll(); };
+  if ($('#bsDel')) $('#bsDel').onclick = async () => { if (!confirm('Google-Verbindung trennen? Die automatische Sicherung stoppt und Helfer müssen wieder per Zip schicken. (Die Daten in deinem Google Drive bleiben.)')) return; await DB.del('kv', 'helfer-box'); GSich.g = {}; await DB.del('kv', 'gsich'); closeSheet(); render(); };
 }
 function helferCard() {
   return `<div class="card"><h3 style="margin-top:0">Helfer</h3>
@@ -3814,6 +3833,7 @@ async function buildWeekPack(wk, opt) {
   }
   // gleiche Dateinamen vermeiden
   const seen = new Map(); for (const f of files) { const n = seen.get(f.name) || 0; seen.set(f.name, n + 1); if (n) f.name = f.name.replace(/(\.\w+)$/, `_${n + 1}$1`); }
+  marks.push(() => setPackSent(wk));
   return { w, c, files, notes, mark: async via => { for (const m of marks) await m(via); } };
 }
 function packMailText(w, files, c) {
@@ -3968,6 +3988,7 @@ async function renderPlaene() {
     <div class="pvctl"><button id="pvP" title="vergrößern">+</button><button id="pvM" title="verkleinern">−</button><button id="pvF" title="ganzer Plan">⤢</button></div>
     <div class="pvhint hidden" id="pvHint"></div></div>
   <div class="row" style="margin:10px 0 4px"><button class="btn primary grow" id="pvAdd">＋ Aufgabe auf dem Plan</button></div>
+  <div class="row" style="margin:6px 0 4px;gap:8px"><button class="btn grow ${S.pvRooms ? 'on' : ''}" id="pvRm">${S.pvRooms ? 'Räume ausblenden' : '🏷 Räume zeigen'}</button><button class="btn" id="pvRmEd">Räume festlegen</button></div>
   <div class="seg" style="margin:10px 0 8px">${['offen', 'arbeit', 'erledigt', 'alle'].map(k => `<button data-af="${k}" class="${filt === k ? 'on' : ''}">${k === 'alle' ? 'Alle' : AUFG_ST[k].t[0].toUpperCase() + AUFG_ST[k].t.slice(1)} ${cnt(k)}</button>`).join('')}</div>
   ${list.length ? list.map(a => `<div class="card entry" data-aid="${a.id}" style="padding:10px 12px"><span class="pnum" style="background:${AUFG_ST[a.status].c}">${a.nr}</span>
       <div class="grow"><b>${esc(a.titel || 'Aufgabe')}</b><div class="w">${[AUFG_ST[a.status].t, a.raum, a.wer, a.faellig ? 'bis ' + fmtDateShort(a.faellig) : '', (a.fotos || []).length ? '📷 ' + a.fotos.length : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
@@ -3982,6 +4003,8 @@ async function renderPlaene() {
   m.querySelectorAll('[data-aid]').forEach(el => el.onclick = e => { if (e.target.closest('.pvGo')) return; openAufgabe(S.aufgaben.find(a => a.id === el.dataset.aid)); });
   m.querySelectorAll('.pvGo').forEach(b => b.onclick = () => { const a = S.aufgaben.find(x => x.id === b.dataset.go); pvFocus(a); $('#pv').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('#pvAdd').onclick = () => pvMode(PV.mode === 'add' ? null : 'add');
+  $('#pvRm').onclick = () => { S.pvRooms = !S.pvRooms; if (S.pvRooms && !(pl.raeume || []).length) toast('Noch keine Räume in diesem Plan – mit „Räume festlegen“ einmal antippen und benennen.', 4500); renderPlaene(); };
+  $('#pvRmEd').onclick = () => openRaumPicker({ edit: true, plan: pl.id, onClose: () => { S.pvRooms = true; renderPlaene(); } });
   $('#plPdf').onclick = () => exportPlanPdf(pl);
   await pvInit(pl);
 }
@@ -4028,7 +4051,8 @@ async function pvInit(pl) {
   PV.zoomAt = zoomAt;
   // Pins
   const pins = $('#pvPins'); pins.innerHTML = aufgabenOf(pl.id).filter(a => (S.aufgFilter || 'offen') === 'alle' || a.status === (S.aufgFilter || 'offen') || a.id === PV.hl)
-    .map(a => `<div class="pin ${a.id === PV.hl ? 'hl' : ''}" data-pin="${a.id}" style="left:${a.x * pl.w}px;top:${a.y * pl.h}px"><span style="background:${AUFG_ST[a.status].c}">${a.nr}</span></div>`).join('');
+    .map(a => `<div class="pin ${a.id === PV.hl ? 'hl' : ''}" data-pin="${a.id}" style="left:${a.x * pl.w}px;top:${a.y * pl.h}px"><span style="background:${AUFG_ST[a.status].c}">${a.nr}</span></div>`).join('')
+    + (S.pvRooms ? (() => { const cnt = raumCounts(); return (pl.raeume || []).map(r => { const n = cnt.get(norm(r.raum)); return `<div class="rpin ${n ? '' : 'leer'}" data-rpin="${esc(r.raum)}" style="left:${r.x * pl.w}px;top:${r.y * pl.h}px"><span>${esc(r.raum)}${n ? `<i>${n}</i>` : ''}</span></div>`; }).join(''); })() : '');
   // Gesten: ein Finger schieben, zwei Finger zoomen, Doppeltipp zoomt, Tipp setzt/öffnet
   const pts = new Map(); let start = null, last = null, pinch = null, lastTap = 0;
   const rel = e => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -4043,8 +4067,9 @@ async function pvInit(pl) {
     if (pts.size === 1) { last = [...pts.values()][0]; return; }
     if (pts.size) return;
     if (start && !start.moved && Date.now() - start.t < 500) {
-      const pinEl = start.target.closest?.('[data-pin]'); const now = Date.now();
-      if (pinEl && !PV.mode) { openAufgabe(S.aufgaben.find(a => a.id === pinEl.dataset.pin)); }
+      const pinEl = start.target.closest?.('[data-pin]'); const rpEl = start.target.closest?.('[data-rpin]'); const now = Date.now();
+      if (rpEl && !PV.mode) { openRaumEntries(rpEl.dataset.rpin); }
+      else if (pinEl && !PV.mode) { openAufgabe(S.aufgaben.find(a => a.id === pinEl.dataset.pin)); }
       else if (PV.mode) { const x = (start.x - PV.tx) / PV.s / pl.w, y = (start.y - PV.ty) / PV.s / pl.h;
         if (x >= 0 && x <= 1 && y >= 0 && y <= 1) placeAt(pl, x, y); }
       else if (now - lastTap < 320) { zoomAt(2, start.x, start.y); lastTap = 0; }
@@ -4103,7 +4128,7 @@ async function openAufgabe(a, isNew) {
     document.querySelectorAll('#agS [data-s]').forEach(b => b.onclick = () => { read(); a.status = b.dataset.s; if (a.status === 'erledigt' && !a.done) a.done = Date.now(); draw(); });
     $('#agP').onchange = async () => { read(); for (const f of Array.from($('#agP').files).slice(0, 10)) { try { a.fotos.push(await photoToDataUrl(f)); } catch (e) { console.error(e); } } draw(); };
     document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { if (!confirm('Foto entfernen?')) return; read(); a.fotos.splice(+b.dataset.fdel, 1); draw(); });
-    document.querySelectorAll('[data-big]').forEach(im => im.onclick = () => { const w = window.open(); if (w) { w.document.write(`<title>Foto</title><body style="margin:0;background:#000"><img src="${im.src}" style="width:100%">`); } });
+    document.querySelectorAll('[data-big]').forEach(im => im.onclick = () => showFotos(a.fotos, +im.dataset.big));
     $('#agSave').onclick = async () => { read(); if (!a.titel) { toast('Bitte kurz eintragen, was zu tun ist'); $('#agT').focus(); return; } await saveAufgabe(a); closeSheet(); if (a.planId) PV.hl = a.id; back(); toast(L + ' gespeichert'); };
     if (!isNew) {
       if (a.planId) {
@@ -4262,7 +4287,9 @@ async function renderExport() {
       <label class="row" style="margin-top:8px;gap:8px"><input type="checkbox" id="xCnt" ${p.countExisting ? 'checked' : ''} style="width:20px;height:20px"> Altwerte trotzdem mitzählen</label></div>` : ''}
     <button class="btn block" id="xTpl">${p.manual ? 'Büro-Datei / LV laden' : 'Neue Aufmaß-Datei / LV laden'}</button>
     <p class="small muted">Jede Woche wird dieselbe Vorlage benutzt – drin stehen nur die Mengen dieser Woche. Die Spalte „bisher“ kommt aus der Vorlage; schickt das Büro eine neue, hier laden.</p></div>
-  <div class="card" id="syncCard"><h3 style="margin-top:0">Automatische Sicherung</h3>
+  ${gsichCard()}
+  ${await remindCard()}
+  <div class="card" id="syncCard"><h3 style="margin-top:0">Sicherung auf dem Raspberry Pi</h3>
     <p class="small" id="syncLine"></p>
     <label class="f">Server-Adresse (Raspberry Pi)</label><input class="i" id="sUrl" placeholder="z. B. https://raspberrypi.tailxxxx.ts.net" value="${esc(Sync.cfg.url)}" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label class="f">Token</label><input class="i" id="sTok" type="password" value="${esc(Sync.cfg.token)}" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -4278,7 +4305,7 @@ async function renderExport() {
   const showCur = () => { $('#xOut').innerHTML = `<p class="hint ok">Fertig: ${esc(S.curExport.name)} · ${Math.round(S.curExport.buf.byteLength / 1024)} KB</p>` + sendButtons('cur');
     $('#xOut').querySelectorAll('[data-act]').forEach(b => b.onclick = () => onSend(b.dataset.act, async () => S.curExport, cw, 'zwischen', null)); };
   if (S.curExport && S.curExport.hash === weekHash(p, cur) + sigHash(sigMeta(p, cw.key, Date.now()))) showCur();
-  wireHelferCard(); wireWeekPack();
+  wireHelferCard(); wireWeekPack(); paintGsich(); wireRemindCard();
   $('#xGo').onclick = async () => {
     $('#xGo').disabled = true; $('#xGo').textContent = 'Erzeuge …';
     try { const sm = sigMeta(p, cw.key, Date.now()); const res = await buildXlsm(p, cur, { sigs: await renderSigs(sm) }); S.curExport = { buf: await res.blob.arrayBuffer(), name: zwName(aufmassFileName(p, cw)), hash: weekHash(p, cur) + sigHash(sm) }; showCur(); }
@@ -4329,6 +4356,7 @@ async function renderExport() {
     for (const r of await DB.aufmasseOf(p.id)) await DB.del('aufmasse', r.key);
     for (const r of await DB.aufgabenOf(p.id)) await DB.del('aufgaben', r.id);
     for (const r of await DB.plaeneOf(p.id)) await DB.del('plaene', r.id);
+    for (const r of await Fotos.ofProject(p.id)) await DB.del('fotos', r.id);
     await DB.del('projects', p.id); await DB.del('kv', 'current'); await loadAll(); render(); toast('Baustelle gelöscht');
   };
 }
@@ -4611,8 +4639,9 @@ function openProjects() {
   openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:17px">Baustellen</div><button class="x" id="px">×</button></div>
     <div class="projlist" style="margin-top:8px">${S.projects.map(p => `<div class="p" data-id="${p.id}"><div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.templateName)}</div></div>${p.id === S.p?.id ? '<span class="pill accent">aktiv</span>' : ''}</div>`).join('')}</div>
     <button class="btn primary block" id="pnew" style="margin-top:14px">+ Neue Baustelle</button>
-    <button class="btn block" id="psrv" style="margin-top:8px">Vom Server wiederherstellen</button>`);
-  $('#psrv').onclick = openServerRestore;
+    <button class="btn block" id="pgs" style="margin-top:8px">Aus Google-Sicherung wiederherstellen</button>
+    <button class="btn block" id="psrv" style="margin-top:8px">Vom Server (Pi) wiederherstellen</button>`);
+  $('#psrv').onclick = openServerRestore; $('#pgs').onclick = openGoogleRestore;
   $('#px').onclick = closeSheet;
   $('#sheet').querySelectorAll('.p').forEach(d => d.onclick = () => { closeSheet(); selectProject(d.dataset.id); });
   $('#pnew').onclick = () => { closeSheet(); renderSetup(); $('#tabs').classList.add('hidden'); };
@@ -4622,8 +4651,8 @@ function openProjects() {
 function bufToB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 function b64ToBuf(s) { const bin = atob(s); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b.buffer; }
 async function saveBackup() {
-  const { template, lvPdf, ...rest } = S.p;
-  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: template ? bufToB64(template) : null, lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'), anVorlagen: await anVorlagen(),
+  const p = S.p; const { template, lvPdf, ...rest } = p;
+  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: template ? bufToB64(template) : null, lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'), anVorlagen: await anVorlagen(), fotos: await Fotos.ofProject(p.id),
     vorlagen: Object.fromEntries(Object.entries(await getVorlagen()).map(([k, v]) => [k, { ...v, buf: bufToB64(v.buf) }])) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const name = `Aufmass-Backup_${S.p.name.replace(/[^\wäöüÄÖÜß-]+/g, '_')}_${todayISO()}.json`;
@@ -4634,29 +4663,665 @@ async function saveBackup() {
 function restoreBackup() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
   inp.onchange = async () => {
-    try {
-      const data = JSON.parse(await inp.files[0].text());
-      if (data.app !== 'aufmass') throw new Error('Keine Aufmaß-Backup-Datei');
-      const p = { ...data.project, template: data.project.template ? b64ToBuf(data.project.template) : null, lvPdf: data.project.lvPdf ? b64ToBuf(data.project.lvPdf) : null };
-      const exists = S.projects.find(x => x.id === p.id);
-      if (exists && !confirm(`Baustelle „${p.name}“ gibt es schon. Mit dem Backup überschreiben?`)) return;
-      if (exists) for (const e of await DB.byProject(p.id)) await DB.del('entries', e.id);
-      await saveProject(p);
-      for (const e of data.entries) await DB.put('entries', { ...e, projectId: p.id });
-      for (const n of (data.notes || [])) await DB.put('notes', { ...n, projectId: p.id });
-      for (const n of (data.nachweise || [])) await DB.put('nachweise', { ...n, projectId: p.id });
-      for (const n of (data.bestellungen || [])) await DB.put('bestellungen', { ...n, projectId: p.id });
-      for (const n of (data.berichte || [])) await DB.put('berichte', { ...n, projectId: p.id });
-      for (const n of (data.aufgaben || [])) await DB.put('aufgaben', { ...n, projectId: p.id });
-      for (const { jpg, pdfB64, ...n } of (data.plaene || [])) await DB.put('plaene', { ...n, projectId: p.id, blob: new Blob([b64ToBuf(jpg)], { type: 'image/jpeg' }), ...(pdfB64 ? { pdf: new Blob([b64ToBuf(pdfB64)], { type: 'application/pdf' }) } : {}) });
-      if (data.vorlagen && Object.keys(data.vorlagen).length) await DB.put('kv', Object.fromEntries(Object.entries(data.vorlagen).map(([k, v]) => [k, { ...v, buf: b64ToBuf(v.buf) }])), 'vorlagen:' + p.id);
-      if (data.firma && !(await DB.get('kv', 'firma'))) await DB.put('kv', data.firma, 'firma');
-      if (data.anVorlagen?.length) { const have = await anVorlagen(); const ids = new Set(have.map(v => v.id)); await DB.put('kv', [...have, ...data.anVorlagen.filter(v => !ids.has(v.id))], 'an-vorlagen'); }
-      Sync.dirty(p.id);
-      await DB.put('kv', p.id, 'current'); await loadAll(); render(); toast(`Backup geladen: ${data.entries.length} Einträge`);
-    } catch (err) { alert('Backup konnte nicht geladen werden: ' + (err.message || err)); }
+    try { const data = JSON.parse(await inp.files[0].text()); const r = await importBackup(data); if (r) toast(`Backup geladen: ${r.n} Einträge`); }
+    catch (err) { alert('Backup konnte nicht geladen werden: ' + (err.message || err)); }
   };
   inp.click();
+}
+
+/* =====================================================================
+   Fotos am Aufmaß-Eintrag – bleiben nur in der App (nie in Excel/Wochenpaket)
+   ===================================================================== */
+const Fotos = {
+  async ofEntry(pid, eid) { return (await DB.tx('fotos', 'readonly', s => s.index('pe').getAll([pid, eid]))) || []; },
+  async ofProject(pid) { return (await DB.tx('fotos', 'readonly', s => s.index('projectId').getAll(pid))) || []; },
+  /** Eintrag → Anzahl Fotos, ohne die Bilder selbst zu laden */
+  counts(pid) {
+    return new Promise((res, rej) => { const m = new Map(); const t = DB.db.transaction('fotos', 'readonly');
+      const rq = t.objectStore('fotos').index('pe').openKeyCursor(IDBKeyRange.bound([pid, ''], [pid, '￿']));
+      rq.onsuccess = () => { const c = rq.result; if (c) { const e = c.key[1]; m.set(e, (m.get(e) || 0) + 1); c.continue(); } };
+      t.oncomplete = () => res(m); t.onerror = () => rej(t.error); });
+  },
+  async refresh() { try { S.fotoN = S.p ? await this.counts(S.p.id) : new Map(); } catch (e) { console.error(e); S.fotoN = new Map(); } }
+};
+/** Vollbild-Ansicht für Fotos (funktioniert auch in der Home-Bildschirm-App, wo window.open nicht geht) */
+function showFotos(list, i = 0) {
+  if (!list.length) return;
+  let ov = $('#fotoOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'fotoOv'; document.body.appendChild(ov); }
+  const draw = () => { ov.innerHTML = `<img src="${list[i]}" alt=""><div class="fobar"><span>${list.length > 1 ? (i + 1) + ' / ' + list.length : ''}</span><button data-fo="x" aria-label="schließen">✕</button></div>${list.length > 1 ? '<button class="fonav l" data-fo="p">‹</button><button class="fonav r" data-fo="n">›</button>' : ''}`; };
+  draw(); ov.style.display = 'flex';
+  let sx = null; ov.ontouchstart = e => { sx = e.touches[0].clientX; };
+  ov.ontouchend = e => { if (sx == null || list.length < 2) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : list.length - 1)) % list.length; draw(); ov.dataset.sw = '1'; } };
+  ov.onclick = ev => { if (ov.dataset.sw) { delete ov.dataset.sw; return; } const b = ev.target.closest('[data-fo]');
+    if (b?.dataset.fo === 'p') { i = (i + list.length - 1) % list.length; draw(); return; }
+    if (b?.dataset.fo === 'n') { i = (i + 1) % list.length; draw(); return; }
+    ov.style.display = 'none'; ov.innerHTML = ''; };
+}
+/** Foto-Leiste im Eingabeformular – Änderungen werden erst beim Speichern geschrieben */
+function fotoField(box, entry) {
+  const fo = { have: [], add: [], del: new Set() };
+  const vis = () => [...fo.have.filter(f => !fo.del.has(f.id)), ...fo.add];
+  const paint = () => { if (!box.isConnected) return; const v = vis();
+    box.innerHTML = v.map((f, i) => `<div><img src="${f.data}" data-fbig="${i}" alt=""><button class="nsx" data-fdel="${f.id}" aria-label="Foto entfernen">✕</button></div>`).join('') +
+      `<label class="agadd" title="Foto aufnehmen oder auswählen">📷<input type="file" accept="image/*" multiple style="display:none"></label>`;
+    box.querySelector('input').onchange = async ev => { for (const fl of Array.from(ev.target.files).slice(0, 10)) { try { fo.add.push({ id: uid(), data: await photoToDataUrl(fl, 1600) }); } catch (e) { console.error(e); toast('Foto konnte nicht gelesen werden'); } } paint(); };
+    box.querySelectorAll('[data-fbig]').forEach(im => im.onclick = () => showFotos(v.map(f => f.data), +im.dataset.fbig));
+    box.querySelectorAll('[data-fdel]').forEach(b => b.onclick = ev => { ev.preventDefault(); if (!confirm('Foto entfernen?')) return; const id = b.dataset.fdel;
+      if (fo.add.some(f => f.id === id)) fo.add = fo.add.filter(f => f.id !== id); else fo.del.add(id); paint(); }); };
+  paint();
+  if (entry?.id) Fotos.ofEntry(S.p.id, entry.id).then(l => { fo.have = l.sort((a, b) => a.created - b.created); paint(); }).catch(console.error);
+  return {
+    dirty: () => fo.add.length > 0 || fo.del.size > 0,
+    async save(pid, eid) {
+      for (const f of fo.add) await DB.put('fotos', { id: f.id, projectId: pid, entryId: eid, data: f.data, created: Date.now() });
+      for (const id of fo.del) await DB.del('fotos', id);
+      if (fo.add.length || fo.del.size) await Fotos.refresh();
+    }
+  };
+}
+
+/* =====================================================================
+   Räume im Plan: einmal antippen und benennen – danach Raum per Tipp wählen.
+   Gespeichert am Plan (pl.raeume = [{id, x, y, raum}], x/y relativ 0…1).
+   ===================================================================== */
+/** Wiederverwendbare Plan-Ansicht (Zoomen, Schieben, scharfes Nachzeichnen bei PDF-Plänen) */
+function planViewer(box, pl, o = {}) {
+  const inner = box.querySelector('.pvin'), img = inner.querySelector('img'), hi = inner.querySelector('canvas'), pinsEl = inner.querySelector('.pvpins');
+  const V = { s: 0, tx: 0, ty: 0, fit: 1, url: URL.createObjectURL(pl.blob), doc: null, dead: false };
+  img.src = V.url; img.width = pl.w; img.height = pl.h; inner.style.width = pl.w + 'px'; inner.style.height = pl.h + 'px';
+  const fit = () => { const r = box.getBoundingClientRect(); V.fit = Math.min(r.width / pl.w, r.height / pl.h) || 1; return r; };
+  const maxS = () => pl.pdf ? Math.max(V.fit * 2, 16) : Math.max(V.fit * 2, 3);
+  let hiT = null, hiTask = null;
+  const hiRender = async () => {
+    if (V.dead || !box.isConnected) return; const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (V.s * dpr <= 1.05) { hi.style.display = 'none'; return; }
+    const r = box.getBoundingClientRect(); const s = V.s;
+    const vx0 = Math.max(0, -V.tx / s), vy0 = Math.max(0, -V.ty / s), vx1 = Math.min(pl.w, (r.width - V.tx) / s), vy1 = Math.min(pl.h, (r.height - V.ty) / s);
+    if (vx1 <= vx0 || vy1 <= vy0) return;
+    const pw = Math.min(4096, Math.ceil((vx1 - vx0) * s * dpr)), ph = Math.min(4096, Math.ceil((vy1 - vy0) * s * dpr)); const k = pw / ((vx1 - vx0) * s * dpr);
+    try {
+      if (!V.doc) { const lib = await loadPdfJs(); V.doc = await lib.getDocument({ data: new Uint8Array(await pl.pdf.arrayBuffer()) }).promise; }
+      const page = await V.doc.getPage(pl.page || 1); const R = pl.sc * s * dpr * k;
+      const off = document.createElement('canvas'); off.width = pw; off.height = ph; const ctx = off.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pw, ph);
+      if (hiTask) { try { hiTask.cancel(); } catch { } }
+      hiTask = page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: R }), transform: [1, 0, 0, 1, -vx0 * s * dpr * k, -vy0 * s * dpr * k] });
+      await hiTask.promise; hiTask = null; if (V.dead) return;
+      hi.width = pw; hi.height = ph; hi.getContext('2d').drawImage(off, 0, 0);
+      Object.assign(hi.style, { display: 'block', left: vx0 + 'px', top: vy0 + 'px', width: (vx1 - vx0) + 'px', height: (vy1 - vy0) + 'px' });
+    } catch (e) { if (e?.name !== 'RenderingCancelledException') console.error(e); }
+  };
+  const hiSoon = () => { if (!pl.pdf) return; clearTimeout(hiT); hiT = setTimeout(hiRender, 180); };
+  const apply = () => { const r = box.getBoundingClientRect(); const min = V.fit * 0.6, max = maxS();
+    V.s = Math.min(max, Math.max(min, V.s)); const W = pl.w * V.s, H = pl.h * V.s;
+    V.tx = W < r.width ? (r.width - W) / 2 : Math.min(40, Math.max(r.width - W - 40, V.tx)); V.ty = H < r.height ? (r.height - H) / 2 : Math.min(40, Math.max(r.height - H - 40, V.ty));
+    inner.style.transform = `translate(${V.tx}px,${V.ty}px) scale(${V.s})`; inner.style.setProperty('--inv', 1 / V.s); hiSoon(); };
+  V.apply = apply; V.reset = () => { fit(); V.s = V.fit; V.tx = 0; V.ty = 0; apply(); };
+  const zoomAt = (f, cx, cy) => { const ns = Math.min(maxS(), Math.max(V.fit * 0.6, V.s * f)); const k = ns / V.s; V.tx = cx - (cx - V.tx) * k; V.ty = cy - (cy - V.ty) * k; V.s = ns; apply(); };
+  V.zoomAt = zoomAt;
+  V.center = (x, y, minS) => { const r = fit(); V.s = Math.max(V.s, minS || Math.min(1, V.fit * 3)); V.tx = r.width / 2 - x * pl.w * V.s; V.ty = r.height / 2 - y * pl.h * V.s; apply(); };
+  V.pins = () => { pinsEl.innerHTML = o.pins ? o.pins() : ''; };
+  V.destroy = () => { V.dead = true; clearTimeout(hiT); URL.revokeObjectURL(V.url); try { V.doc?.destroy(); } catch { } };
+  const pts = new Map(); let start = null, last = null, pinch = null, lastTap = 0;
+  const rel = e => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  box.onpointerdown = e => { if (e.target.closest('.pvctl')) return; box.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
+    if (pts.size === 1) { start = { ...rel(e), t: Date.now(), moved: false, target: e.target }; last = rel(e); pinch = null; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; if (start) start.moved = true; } };
+  box.onpointermove = e => { if (!pts.has(e.pointerId)) return; const p = rel(e); pts.set(e.pointerId, p);
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch.d = d; return; }
+    if (pts.size === 1 && last) { const dx = p.x - last.x, dy = p.y - last.y; if (start && Math.hypot(p.x - start.x, p.y - start.y) > 8) start.moved = true;
+      if (start?.moved) { V.tx += dx; V.ty += dy; apply(); } last = p; } };
+  const up = e => { const had = pts.has(e.pointerId); pts.delete(e.pointerId); if (!had) return;
+    if (pts.size === 1) { last = [...pts.values()][0]; return; } if (pts.size) return;
+    if (start && !start.moved && Date.now() - start.t < 500) { const now = Date.now();
+      const x = (start.x - V.tx) / V.s / pl.w, y = (start.y - V.ty) / V.s / pl.h;
+      if (now - lastTap < 320 && !start.target.closest?.('[data-rp]')) { zoomAt(2, start.x, start.y); lastTap = 0; clearTimeout(V.tapT); }
+      else { lastTap = now; const st = start; clearTimeout(V.tapT);
+        // kurz warten, ob ein Doppeltipp (Zoom) kommt – Tipp auf einen Raum zählt sofort
+        const fire = () => { if (x >= 0 && x <= 1 && y >= 0 && y <= 1) o.onTap?.(x, y, st.target, st.x, st.y); };
+        if (st.target.closest?.('[data-rp]')) fire(); else V.tapT = setTimeout(fire, 330); } }
+    start = null; last = null; pinch = null; };
+  box.onpointerup = up; box.onpointercancel = up;
+  box.onwheel = e => { e.preventDefault(); const p = rel(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); };
+  box.querySelectorAll('.pvctl [data-z]').forEach(b => b.onclick = () => { const r = box.getBoundingClientRect(); const z = b.dataset.z; if (z === 'f') V.reset(); else zoomAt(z === '+' ? 1.6 : 1 / 1.6, r.width / 2, r.height / 2); });
+  fit(); V.reset(); V.pins();
+  return V;
+}
+/** Aufmaß-Einträge je Raum (für die Zahlen an den Raum-Marken) */
+function raumCounts() { const m = new Map(); for (const e of (S.entries || [])) { const k = norm(e.raum || ''); if (k) m.set(k, (m.get(k) || 0) + 1); } return m; }
+/**
+ * Raum im Plan wählen bzw. Räume im Plan festlegen.
+ * o = { current: 'Raumname', onPick(raum), edit: true|false, plan: planId, onClose() }
+ */
+async function openRaumPicker(o = {}) {
+  if (!S.plaene) await loadPlaene();
+  if (!S.plaene.length) { toast('Noch kein Plan da – unter „Pläne“ einen Plan hochladen (PDF oder Foto/Screenshot).', 4500); return; }
+  const cur = norm(o.current || '');
+  let pl = S.plaene.find(p => p.id === o.plan) || (cur && S.plaene.find(p => (p.raeume || []).some(r => norm(r.raum) === cur))) || S.plaene.find(p => p.id === S.rpPlan) || S.plaene.find(p => p.id === S.planId) || S.plaene[0];
+  let edit = !!o.edit, V = null, tmp = null;
+  document.querySelector('.rpov')?.remove();
+  const ov = document.createElement('div'); ov.className = 'rpov'; document.body.appendChild(ov);
+  const cnt = raumCounts();
+  const close = () => { V?.destroy(); ov.remove(); o.onClose?.(); };
+  const pinsHtml = () => (pl.raeume || []).map(r => { const n = cnt.get(norm(r.raum));
+      return `<div class="rpin ${norm(r.raum) === cur ? 'sel' : ''}" data-rp="${r.id}" style="left:${r.x * pl.w}px;top:${r.y * pl.h}px"><span>${esc(r.raum)}${n ? `<i>${n}</i>` : ''}</span></div>`; }).join('')
+    + (tmp ? `<div class="rpin tmp" style="left:${tmp.x * pl.w}px;top:${tmp.y * pl.h}px"><span>?</span></div>` : '');
+  const hint = () => edit ? 'Räume festlegen: freie Stelle antippen = neuer Raum · Raum antippen = umbenennen oder löschen'
+    : (pl.raeume || []).length ? 'Raum antippen – oder eine freie Stelle, um dort einen Raum festzulegen' : 'Tippe auf einen Raum im Plan und gib ihm einmal seinen Namen – danach reicht ein Tipp.';
+  const foot = () => { const f = ov.querySelector('#rpFoot'); if (f) f.innerHTML = `<div class="small muted">${esc(hint())}</div>`; };
+  const savePl = async () => { pl.updated = Date.now(); await DB.put('plaene', pl); changed(); };
+  const pick = raum => { S.rpPlan = pl.id; close(); o.onPick?.(raum); };
+  const panel = r => {
+    const f = ov.querySelector('#rpFoot');
+    f.innerHTML = `<div class="small" style="font-weight:600;margin-bottom:6px">${r ? 'Raum bearbeiten' : 'Welcher Raum ist hier?'}</div>
+      <div class="sugg hidden" id="rpS"></div><input class="i" id="rpIn" autocomplete="off" autocorrect="off" value="${esc(r ? r.raum : (o.current || ''))}" placeholder="Raum aus dem Raumbuch">
+      <div class="row" style="margin-top:8px;gap:8px">${r ? '<button class="btn danger" id="rpDel">Löschen</button>' : ''}<button class="btn grow" id="rpCan">Abbrechen</button><button class="btn primary grow" id="rpOk">${r ? 'Speichern' : edit ? 'Raum festlegen' : 'Übernehmen'}</button></div>`;
+    const inp = $('#rpIn'); roomSuggest(inp, $('#rpS'), roomsRecentFirst()); setTimeout(() => { inp.focus(); inp.select(); }, 60);
+    $('#rpCan').onclick = () => { tmp = null; V.pins(); foot(); };
+    $('#rpOk').onclick = async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+      if (r) r.raum = v; else { pl.raeume = [...(pl.raeume || []), { id: uid(), x: tmp.x, y: tmp.y, raum: v }]; tmp = null; }
+      await savePl(); if (!edit && !r) { pick(v); return; } V.pins(); foot(); toast(r ? 'Raum geändert' : `„${esc(v)}“ im Plan festgelegt`); };
+    if (r) $('#rpDel').onclick = async () => { if (!confirm(`„${r.raum}“ aus dem Plan entfernen? (Die Aufmaß-Einträge bleiben.)`)) return; pl.raeume = pl.raeume.filter(z => z !== r); await savePl(); V.pins(); foot(); };
+  };
+  const onTap = (x, y, target, sx, sy) => {
+    const pin = target.closest?.('[data-rp]'); let r = pin ? (pl.raeume || []).find(z => z.id === pin.dataset.rp) : null;
+    if (!r) { let bd = 30; for (const z of (pl.raeume || [])) { const d = Math.hypot(V.tx + z.x * pl.w * V.s - sx, V.ty + z.y * pl.h * V.s - sy); if (d < bd) { bd = d; r = z; } } }
+    if (r && !edit) { pick(r.raum); return; }
+    if (r) { tmp = null; V.pins(); panel(r); return; }
+    tmp = { x, y }; V.pins(); panel(null);
+  };
+  const draw = () => {
+    V?.destroy(); tmp = null;
+    ov.innerHTML = `<div class="rphead"><select class="i grow" id="rpSel">${S.plaene.map(p => `<option value="${p.id}" ${p.id === pl.id ? 'selected' : ''}>${esc(p.name)}${(p.raeume || []).length ? ' · ' + p.raeume.length + ' Räume' : ''}</option>`).join('')}</select>
+        <button class="btn ${edit ? 'primary' : ''}" id="rpEd" title="Räume festlegen">✎</button><button class="btn" id="rpX" aria-label="schließen" style="padding:6px 14px">✕</button></div>
+      <div class="pv rpv" id="rpV"><div class="pvin"><img alt=""><canvas class="pvhi"></canvas><div class="pvpins"></div></div>
+        <div class="pvctl"><button data-z="+">+</button><button data-z="-">−</button><button data-z="f">⤢</button></div></div>
+      <div class="rpfoot" id="rpFoot"></div>`;
+    foot();
+    ov.querySelector('#rpX').onclick = close;
+    ov.querySelector('#rpEd').onclick = () => { edit = !edit; ov.querySelector('#rpEd').classList.toggle('primary', edit); tmp = null; V.pins(); foot(); };
+    ov.querySelector('#rpSel').onchange = ev => { pl = S.plaene.find(p => p.id === ev.target.value) || pl; draw(); };
+    requestAnimationFrame(() => { V = planViewer(ov.querySelector('#rpV'), pl, { pins: pinsHtml, onTap });
+      const sel = (pl.raeume || []).find(r => norm(r.raum) === cur); if (sel) V.center(sel.x, sel.y); });
+  };
+  draw();
+}
+/** Aufmaß-Einträge in einem Raum (aus dem Plan heraus) */
+function openRaumEntries(raum) {
+  const k = norm(raum); const es = (S.entries || []).filter(e => norm(e.raum || '') === k).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created);
+  const byW = new Map(); for (const e of es) { const w = weekOf(e.date); (byW.get(w.key) || byW.set(w.key, { w, items: [] }).get(w.key)).items.push(e); }
+  openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:18px">${esc(raum)}</div><div class="muted small">${es.length} ${es.length === 1 ? 'Eintrag' : 'Einträge'} im Aufmaß</div></div><button class="x" id="rex">×</button></div>
+    <button class="btn primary block" id="reNew" style="margin:6px 0 4px">+ Aufmaß in diesem Raum</button>
+    ${[...byW.values()].map(({ w, items }) => `<h3>KW ${w.week} <span class="muted small">${dm(w.from)}–${dm(w.to)}</span></h3>${items.map(e => { const x = posMap().get(e.pos); const nf = S.fotoN?.get(e.id);
+      return `<div class="entry" data-eid="${e.id}"><div class="grow"><div style="font-weight:600">${esc(x ? x.text : e.pos)}</div><div class="w">${esc(e.pos)} · ${fmtDateShort(e.date)}${e.sk ? ' · SK ' + esc(e.sk) : ''}${nf ? ' · 📷 ' + nf : ''}</div></div><div class="m"><b>${fmt(e.qty)}</b> ${esc(x?.unit || '')}</div></div>`; }).join('')}`).join('') || '<div class="empty">Hier ist noch nichts aufgemessen.</div>'}`);
+  $('#rex').onclick = closeSheet;
+  $('#reNew').onclick = () => { closeSheet(); S.pendRaum = raum; S.tab = 'erfassen'; render(); setTimeout(() => $('#q')?.focus(), 100); toast(`Position suchen – Raum „${esc(raum)}“ wird vorgeschlagen`); };
+  document.querySelectorAll('#sheet [data-eid]').forEach(el => el.onclick = () => openEntryForm({ entry: S.entries.find(e => e.id === el.dataset.eid), onSaved: () => {} }));
+}
+
+/* =====================================================================
+   Fortschritt: LV-Menge gegen Aufmaß (bisher laut Büro-Datei + in der App)
+   ===================================================================== */
+const eur = v => (v || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+function progData(p) {
+  const app = new Map(); for (const e of (S.entries || [])) app.set(e.pos, (app.get(e.pos) || 0) + (e.qty || 0));
+  const price = x => Math.max(0, (x.H || 0) / (x.G || 1));
+  const hasPrice = p.positions.some(x => price(x) > 0 && x.L > 0);
+  const pm = new Map(p.positions.map(x => [x.pos, x]));
+  // per Nachtrag ersetzte Position (Auftragsmenge 0, neue „…a“) zählt bei der neuen mit
+  const merged = new Map(); for (const x of p.positions) if (x.repl && pm.has(x.repl)) (merged.get(x.repl) || merged.set(x.repl, []).get(x.repl)).push(x);
+  const info = new Map();
+  for (const x of p.positions) { if (x.repl && pm.has(x.repl)) continue; const from = merged.get(x.pos) || [];
+    const a = (app.get(x.pos) || 0) + from.reduce((s2, y) => s2 + (app.get(y.pos) || 0), 0);
+    const d = Math.max(0, (x.K || 0) + from.reduce((s2, y) => s2 + (y.K || 0), 0) + a), L = Math.max(0, x.L || 0);
+    info.set(x.pos, { x, app: a, d, L, from, pct: L ? d / L : (d ? Infinity : 0), pr: price(x) }); }
+  const agg = list => { let lv = 0, cap = 0, over = 0, n = 0, begun = 0, full = 0, ov = 0, ohne = 0, pctSum = 0, lvN = 0;
+    for (const i of list) { if (!i || (!i.L && !i.d)) continue; n++; if (i.d) begun++;
+      if (i.L) { lvN++; pctSum += Math.min(1, i.d / i.L); if (i.d >= i.L - 1e-9) full++; if (i.d > i.L + 1e-9) ov++; } else ohne++;
+      if (hasPrice) { lv += i.L * i.pr; cap += Math.min(i.d, i.L) * i.pr; over += Math.max(0, i.d - i.L) * i.pr; } }
+    return { n, begun, full, ov, ohne, lv, cap, over, pct: hasPrice ? (lv ? cap / lv : 0) : (lvN ? pctSum / lvN : 0) }; };
+  return { info, agg, hasPrice };
+}
+const pctTxt = v => v === Infinity ? 'ohne LV' : Math.round(v * 100) + ' %';
+function progBar(pct, big) { const w = Math.max(0, Math.min(100, pct * 100)); const over = pct > 1.0001;
+  return `<div class="pgbar${big ? ' big' : ''}"><i style="width:${w}%;${over ? 'background:var(--warn)' : ''}"></i></div>`; }
+function openFortschritt(state = S.pgs || (S.pgs = { f: 'titel', open: {} })) {
+  const p = S.p; const { info, agg, hasPrice } = progData(p); const all = [...info.values()]; const G = agg(all);
+  const tree = lvTree(p);
+  const posRow = i => { if (!i) return ''; const x = i.x; const ovq = i.d - i.L;
+    return `<div class="pgpos" data-pos="${esc(x.pos)}"><div class="grow"><div><span class="lvn">${esc(x.pos)}</span> ${esc(x.text)}</div>
+      <div class="small muted">${fmt(i.d)}${i.L ? ' von ' + fmt(i.L) : ''} ${esc(x.unit || '')}${i.app && i.d !== i.app ? ` · davon ${fmt(i.app)} in der App` : ''}${ovq > 1e-9 && i.L ? ` · <b class="neg">+${fmt(ovq)} über LV</b>` : ''}${!i.L && i.d ? ' · <b class="neg">ohne LV-Menge</b>' : ''}${i.from.length ? ` · inkl. ${i.from.map(y => esc(y.pos)).join(', ')} (ersetzt)` : ''}</div>
+      ${i.L ? progBar(i.pct) : ''}</div><b class="pgp ${i.pct > 1.0001 ? 'neg' : i.pct >= 0.999 ? 'okc' : ''}">${pctTxt(i.pct)}</b></div>`; };
+  const sumLine = a => `<span class="pgsum"><b>${Math.round(a.pct * 100)} %</b></span>`;
+  let body = '';
+  if (state.f === 'titel') {
+    body = tree.map(B => { const bItems = [...B.direct, ...B.titles.flatMap(T => T.items)].map(x => info.get(x.pos)).filter(i => i && (i.L || i.d)); if (!bItems.length) return '';
+      const a = agg(bItems); const op = state.open[B.key] || tree.length === 1;
+      const tParts = B.titles.map(T => { const its = T.items.map(x => info.get(x.pos)).filter(i => i && (i.L || i.d)); if (!its.length) return ''; const t = agg(its);
+        return `<details class="lvt" data-k="${T.key}" ${state.open[T.key] ? 'open' : ''}><summary><span class="lvn">${esc(T.key.replace(/\.$/, ''))}</span><span class="grow">${esc(T.name || 'Titel ' + T.key)}${progBar(t.pct)}</span>${sumLine(t)}</summary>${its.map(posRow).join('')}</details>`; }).join('');
+      const dir = B.direct.map(x => info.get(x.pos)).filter(i => i && (i.L || i.d));
+      return `<details class="lvb" data-k="${B.key}" ${op ? 'open' : ''}><summary><span class="lvn">${esc(B.key.replace(/\.$/, ''))}</span><span class="grow">${esc(B.name || 'Bereich ' + B.key)}<span class="small muted" style="display:block;font-weight:400">${a.begun} von ${a.n} begonnen${hasPrice ? ' · ' + eur(a.cap) + ' von ' + eur(a.lv) : ''}${a.ov + a.ohne ? ` · <span class="neg">${a.ov + a.ohne} über LV</span>` : ''}</span>${progBar(a.pct)}</span>${sumLine(a)}</summary>${dir.map(posRow).join('')}${tParts}</details>`; }).join('');
+  } else if (state.f === 'ueber') {
+    const by = (a, b) => (b.d - b.L) * (b.pr || 1) - (a.d - a.L) * (a.pr || 1);
+    const l = all.filter(i => i.L && i.d > i.L + 1e-9).sort(by), o = all.filter(i => !i.L && i.d).sort(by);
+    body = (l.length ? `<p class="hint warn" style="margin:0 0 8px">Mehr aufgemessen als im LV beauftragt – das ist Mehrmenge. Ggf. rechtzeitig als Nachtrag anmelden.</p>${l.map(posRow).join('')}` : '<div class="empty">Keine Position über der LV-Menge 👍</div>')
+      + (o.length ? `<h3>Ohne LV-Menge (${o.length})</h3><p class="small muted" style="margin-top:0">Positionen ohne Auftragsmenge (z. B. Nachträge, Stundenlohn) – alles ist Mehrmenge.</p>${o.map(posRow).join('')}` : '');
+  } else {
+    const l = all.filter(i => i.L && !i.d).sort((a, b) => a.x.pos.localeCompare(b.x.pos, 'de', { numeric: true }));
+    body = l.length ? l.map(posRow).join('') : '<div class="empty">Alle LV-Positionen sind begonnen.</div>';
+  }
+  const sc = document.querySelector('#sheet.open #pgBody') ? $('#sheet').scrollTop : 0;
+  openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:18px">Fortschritt</div><div class="muted small">LV-Menge gegen Aufmaß: „bisher“ aus der Büro-Datei + in der App erfasst</div></div><button class="x" id="pgx">×</button></div>
+    <div class="card pgtop"><div class="row" style="align-items:flex-end"><div class="grow"><div class="pgbig">${Math.round(G.pct * 100)} %</div>
+      <div class="small muted">${hasPrice ? `${eur(G.cap)} von ${eur(G.lv)} LV-Summe aufgemessen` : `${G.begun} von ${G.n} Positionen begonnen (Ø je Position)`}</div></div>
+      ${hasPrice && G.over ? `<div style="text-align:right"><div class="neg" style="font-weight:700">+${eur(G.over)}</div><div class="small muted">über LV-Menge</div></div>` : ''}</div>
+      ${progBar(G.pct, true)}
+      <div class="row small" style="gap:6px;margin-top:10px;flex-wrap:wrap"><span class="pill">${G.begun} begonnen</span><span class="pill">${G.full} fertig</span>${G.ov ? `<span class="pill" style="color:var(--warn)">${G.ov} über LV</span>` : ''}${G.ohne ? `<span class="pill" style="color:var(--warn)">${G.ohne} ohne LV-Menge</span>` : ''}</div></div>
+    <div class="seg" style="margin:10px 0">${[['titel', 'Nach Titeln'], ['ueber', 'Über LV' + (G.ov + G.ohne ? ' ' + (G.ov + G.ohne) : '')], ['offen', 'Noch nicht begonnen']].map(([k, t]) => `<button data-pf="${k}" class="${state.f === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div id="pgBody">${body || '<div class="empty">Keine Positionen mit LV-Menge.</div>'}</div>
+    ${hasPrice ? '<p class="small muted">Prozent nach Wert (Menge × Einheitspreis aus der Büro-Datei), Mehrmengen über 100 % zählen extra.</p>' : '<p class="small muted">Ohne Preise in der Datei: Durchschnitt über alle Positionen (jede höchstens 100 %).</p>'}`);
+  $('#sheet').scrollTop = sc;
+  $('#pgx').onclick = closeSheet;
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { state.f = b.dataset.pf; openFortschritt(state); });
+  document.querySelectorAll('#pgBody details').forEach(d => d.addEventListener('toggle', () => { state.open[d.dataset.k] = d.open; }));
+  document.querySelectorAll('#pgBody .pgpos').forEach(el => el.onclick = () => openEntryForm({ pos: el.dataset.pos, onSaved: () => openFortschritt(state) }));
+}
+
+/* =====================================================================
+   Einfache Excel-Datei (für eigene Listen, z. B. Stundenübersicht)
+   sheets = [{ name, cols: [Breiten], rows: [[Zelle…] | { cells, ht }] }]
+   Zelle: Text, Zahl oder { v, st } – st: 1 fett, 2 Titel, 3 Kopf, 4 Zahl, 5 Zahl fett
+   ===================================================================== */
+async function simpleXlsx(sheets) {
+  const X = s => esc(String(s ?? ''));
+  const nm = (n, i) => (String(n || 'Blatt ' + (i + 1)).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31)) || 'Blatt ' + (i + 1);
+  const cellXml = (c, ref) => { if (c == null || c === '') return '';
+    if (typeof c === 'number') return `<c r="${ref}" s="4"><v>${c}</v></c>`;
+    if (typeof c === 'string') return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${X(c)}</t></is></c>`;
+    if (typeof c.v === 'number') return `<c r="${ref}" s="${c.st ?? 4}"><v>${c.v}</v></c>`;
+    return `<c r="${ref}" s="${c.st || 0}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; };
+  const sheetXml = (sh, i) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${NS}" xmlns:r="${NS_R}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${i ? '' : ' tabSelected="1"'}/></sheetViews><sheetFormatPr defaultRowHeight="15"/>
+${(sh.cols || []).length ? `<cols>${sh.cols.map((wd, k) => `<col min="${k + 1}" max="${k + 1}" width="${wd}" customWidth="1"/>`).join('')}</cols>` : ''}<sheetData>${sh.rows.map((r, ri) => { const cells = Array.isArray(r) ? r : (r.cells || []); const ht = Array.isArray(r) ? 0 : r.ht;
+    return `<row r="${ri + 1}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>${cells.map((c, ci) => cellXml(c, colLetter(ci + 1) + (ri + 1))).join('')}</row>`; }).join('')}</sheetData>
+<pageMargins left="0.5" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS_PKG}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="${NS_R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${X(nm(s.name, i))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+  zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS_PKG}">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  zip.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9ECEF"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"/><diagonal/></border><border><left/><right/><top style="thin"/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  sheets.forEach((s, i) => zip.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s, i)));
+  return await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+}
+
+/* =====================================================================
+   Stundenübersicht pro Monat – aus den Bautagesberichten aller Baustellen
+   (Arbeitsnachweis-Stunden stecken in den Tagesstunden und werden nur angezeigt)
+   ===================================================================== */
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const monthLabel = m => MONATE[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const monthAdd = (m, d) => { const dt = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + d, 15); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); };
+async function stundenData(month) {
+  const [allB, allN, projs] = await Promise.all([DB.all('berichte'), DB.all('nachweise'), DB.all('projects')]);
+  const pname = id => projs.find(p => p.id === id)?.name || 'Baustelle';
+  const an = [];
+  for (const n of allN) { const dd = anDayDates(n); for (const r of (n.rows || [])) { const nm = (r.name || '').trim(); if (!nm) continue;
+    dd.forEach((d, i) => { const h = numDe(r.h?.[i]); if (h && d.startsWith(month)) an.push({ date: d, pid: n.projectId, name: nm, h }); }); } }
+  const days = [];
+  for (const b0 of allB) { if (!(b0.datum || '').startsWith(month)) continue; const b = normBericht(JSON.parse(JSON.stringify(b0)));
+    for (const [name, v] of Object.entries(b.hours || {})) { const h = numDe(v); if (!h) continue; const person = name.trim();
+      const anH = an.filter(a => a.date === b.datum && a.pid === b.projectId && matchWorker(a.name, [person])).reduce((s, a) => s + a.h, 0);
+      days.push({ date: b.datum, person, pid: b.projectId, bau: b.baustelle || pname(b.projectId), h, anfahrt: numDe(b.anfahrt), anH, bid: b.id }); } }
+  days.sort((a, b) => a.date.localeCompare(b.date) || a.person.localeCompare(b.person, 'de'));
+  const people = new Map();
+  for (const d of days) { const o = people.get(d.person) || { name: d.person, h: 0, anfahrt: 0, anH: 0, days: [], bau: new Map() };
+    o.h += d.h; o.anfahrt += d.anfahrt; o.anH += d.anH; o.days.push(d); o.bau.set(d.bau, (o.bau.get(d.bau) || 0) + d.h); people.set(d.person, o); }
+  return { days, people: [...people.values()].sort((a, b) => b.h - a.h || a.name.localeCompare(b.name, 'de')) };
+}
+async function openStunden(month) {
+  month = month || S.stMonth || todayISO().slice(0, 7); S.stMonth = month;
+  const { days, people } = await stundenData(month);
+  const tot = people.reduce((a, p) => a + p.h, 0); const dayLbl = d => WOCHENTAG[new Date(d + 'T12:00:00').getDay()].slice(0, 2) + ' ' + d.slice(8, 10) + '.' + d.slice(5, 7) + '.';
+  const personCard = (p, i) => { const wks = new Map(); for (const d of p.days) { const w = weekOf(d.date); (wks.get(w.key) || wks.set(w.key, { w, items: [] }).get(w.key)).items.push(d); }
+    const nDays = new Set(p.days.map(d => d.date)).size;
+    return `<details class="card stp" ${people.length === 1 || S.stOpen === p.name ? 'open' : ''} data-sp="${esc(p.name)}"><summary><div class="grow"><b>${esc(p.name)}</b>
+        <div class="small muted">${nDays} ${nDays === 1 ? 'Tag' : 'Tage'} · Ø ${fmtH(p.h / nDays)} Std${p.anfahrt ? ' · Anfahrt ' + fmtH(p.anfahrt) + ' Std' : ''}${p.bau.size > 1 ? '<br>' + [...p.bau.entries()].map(([b, h]) => esc(b) + ' ' + fmtH(h)).join(' · ') : ''}</div></div>
+        <div class="stbig">${fmtH(p.h) || 0}<span>Std</span></div></summary>
+      ${[...wks.values()].map(({ w, items }) => `<div class="stwk"><span class="grow">KW ${w.week}</span><b>${fmtH(items.reduce((a, d) => a + d.h, 0))} Std</b></div>
+        ${items.map(d => `<div class="stday" ${d.pid === S.p?.id ? `data-bid="${d.bid}"` : ''}><span class="std">${dayLbl(d.date)}</span><span class="grow small">${p.bau.size > 1 ? esc(d.bau) : ''}${d.anH ? ` <span class="muted">· Nachweis ${fmtH(d.anH)}</span>` : ''}${d.anfahrt ? ` <span class="muted">· Anf. ${fmtH(d.anfahrt)}</span>` : ''}</span><b>${fmtH(d.h)}</b></div>`).join('')}`).join('')}</details>`; };
+  const sc = document.querySelector('#sheet.open #stBody') ? $('#sheet').scrollTop : 0;
+  openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:18px">Stundenübersicht</div><div class="muted small">aus den Bautagesberichten · alle Baustellen</div></div><button class="x" id="stx">×</button></div>
+    <div class="row stnav"><button class="btn" id="stPrev">‹</button><b class="grow" style="text-align:center;font-size:17px">${monthLabel(month)}</b><button class="btn" id="stNext" ${month >= todayISO().slice(0, 7) ? 'disabled' : ''}>›</button></div>
+    <div id="stBody">${people.length ? `<p class="small muted" style="margin:4px 2px 10px">${people.length} ${people.length === 1 ? 'Person' : 'Personen'} · zusammen <b>${fmtH(tot)} Std</b> an ${new Set(days.map(d => d.date)).size} Tagen. Nachweis-Stunden sind in den Tagesstunden enthalten.</p>${people.map(personCard).join('')}`
+      : '<div class="empty">In diesem Monat keine Stunden in Bautagesberichten.</div>'}</div>
+    ${people.length ? '<button class="btn block" id="stXl" style="margin-top:10px">Als Excel teilen</button>' : ''}`);
+  $('#sheet').scrollTop = sc;
+  $('#stx').onclick = closeSheet;
+  $('#stPrev').onclick = () => openStunden(monthAdd(month, -1)); $('#stNext').onclick = () => openStunden(monthAdd(month, 1));
+  document.querySelectorAll('#stBody details[data-sp]').forEach(d => d.addEventListener('toggle', () => { if (d.open) S.stOpen = d.dataset.sp; }));
+  document.querySelectorAll('#stBody [data-bid]').forEach(el => el.onclick = () => { const b = (S.berichte || []).find(x => x.id === el.dataset.bid); if (b) openBericht(b); });
+  if ($('#stXl')) $('#stXl').onclick = async () => {
+    const hd = t => ({ v: t, st: 3 }); const anyAnf = days.some(d => d.anfahrt);
+    const sum = [{ cells: [{ v: `Stunden ${monthLabel(month)}`, st: 2 }], ht: 22 }, [], ['Person', 'Tage', 'Stunden', ...(anyAnf ? ['Anfahrt'] : []), 'davon Nachweis', 'Baustellen'].map(hd),
+      ...people.map(p => [p.name, new Set(p.days.map(d => d.date)).size, p.h, ...(anyAnf ? [p.anfahrt] : []), p.anH || '', [...p.bau.entries()].map(([b, h]) => `${b} ${fmtH(h)}`).join(', ')]),
+      [{ v: 'Summe', st: 1 }, '', { v: tot, st: 5 }]];
+    const det = [{ cells: [{ v: `Tage ${monthLabel(month)}`, st: 2 }], ht: 22 }, [], ['Datum', 'Tag', 'KW', 'Person', 'Baustelle', 'Stunden', ...(anyAnf ? ['Anfahrt'] : []), 'davon Nachweis'].map(hd),
+      ...days.map(d => [fmtDateShort(d.date), WOCHENTAG[new Date(d.date + 'T12:00:00').getDay()], weekOf(d.date).week, d.person, d.bau, d.h, ...(anyAnf ? [d.anfahrt || ''] : []), d.anH || ''])];
+    try { const buf = await simpleXlsx([{ name: 'Übersicht', cols: [24, 8, 10, ...(anyAnf ? [10] : []), 15, 40], rows: sum }, { name: 'Tage', cols: [12, 12, 6, 22, 24, 10, ...(anyAnf ? [10] : []), 15], rows: det }]);
+      await shareFile(buf, `Stunden_${month}.xlsx`, `Stunden ${monthLabel(month)}`, `Stundenübersicht ${monthLabel(month)}`); }
+    catch (e) { console.error(e); toast('Fehler: ' + esc(e.message || e), 5000); }
+  };
+}
+
+/* =====================================================================
+   Automatische Sicherung ins eigene Google-Konto (ohne Raspberry Pi)
+   Gleiches Google-Skript wie der Helfer-Briefkasten. Nur der Chef-Schlüssel
+   kann sichern und lesen. Dateien (Vorlagen, LV, Pläne, Fotos) werden nur
+   einmal hochgeladen (nach Inhalt benannt), danach nur noch die Daten.
+   ===================================================================== */
+const GSich = {
+  busy: false, timer: null, st: {}, hc: {}, g: {},
+  async init() {
+    this.st = (await DB.get('kv', 'gsich-state')) || {}; this.hc = (await DB.get('kv', 'gsich-hcache')) || {}; this.g = (await DB.get('kv', 'gsich')) || {};
+    // Wiederherstellungs-Link: …/#gsich=<Web-App-URL>&gk=<Schlüssel>
+    const mu = /[#&]gsich=([^&]+)/.exec(location.hash), mk = /[#&]gk=([^&]+)/.exec(location.hash);
+    if (mu && mk) { history.replaceState(null, '', location.pathname + location.search);
+      const old = await HelferBox.cfg(); await DB.put('kv', { ...(old || {}), u: decodeURIComponent(mu[1]), chef: decodeURIComponent(mk[1]), write: old?.write || null, name: old?.name || '' }, 'helfer-box');
+      this.g = { ...this.g, on: true, v2: true }; await DB.put('kv', this.g, 'gsich');
+      setTimeout(() => { toast('Google-Sicherung verbunden ✓', 3500); if (!S.projects?.length) openGoogleRestore(); }, 1200); }
+    const c = await HelferBox.cfg();
+    if (c?.u && !this.g.v2 && navigator.onLine) this.ping(c).then(async v => { if (v >= 2) { this.g = { ...this.g, v2: true, on: this.g.on ?? true }; await DB.put('kv', this.g, 'gsich'); this.soon(3000); } }).catch(() => {});
+    setTimeout(() => this.run(), 5000); setInterval(() => this.run(), 15 * 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.soon(8000); });
+    window.addEventListener('online', () => this.soon(4000));
+  },
+  async ping(c) { const j = await (await fetch(`${c.u}?k=${encodeURIComponent(c.chef)}&ping=1`)).json(); if (!j.ok) throw new Error(j.error || 'Fehler'); return j.v || 1; },
+  async cfg() { const c = await HelferBox.cfg(); return c?.u && c?.chef && this.g.v2 ? c : null; },
+  active() { return !!this.g.v2 && this.g.on !== false; },
+  soon(ms = 90000) { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  async post(c, body) {
+    const r = await fetch(c.u, { method: 'POST', body: JSON.stringify({ k: c.chef, ...body }) });
+    let j; try { j = await r.json(); } catch { throw new Error('Google antwortet nicht richtig (' + r.status + ')'); }
+    if (!j.ok) throw new Error(j.error === 'Schlüssel falsch' ? 'Schlüssel passt nicht zum Google-Skript' : (j.error || 'Fehler')); return j;
+  },
+  /** alle Baustellen sichern, die sich geändert haben (force: auch unveränderte) */
+  async run(force, onProg) {
+    const c = await this.cfg(); if (!c || (!force && !this.active()) || this.busy || !navigator.onLine) return false;
+    this.busy = true; let ok = true;
+    try {
+      for (const p of await DB.all('projects')) { const s = this.st[p.id] ||= {};
+        try { const r = await this.backupProject(c, p, force, onProg); s.err = null; s.ok = Date.now(); if (r) { s.hash = r.hash; s.saved = Date.now(); s.files = r.files; s.skipped = r.skipped; } }
+        catch (e) { ok = false; s.err = String(e.message || e); s.fail = Date.now(); if (/fetch|load failed|network/i.test(s.err)) s.err = 'Google nicht erreichbar (kein Netz?)'; }
+      }
+    } finally { this.busy = false; await DB.put('kv', this.st, 'gsich-state'); await DB.put('kv', this.hc, 'gsich-hcache'); if (S.tab === 'export' && $('#gsBody')) paintGsich(); }
+    return ok;
+  },
+  /** Sicherungs-Daten einer Baustelle; große Dateien nur als Verweis {ref} */
+  async collect(p) {
+    const files = new Map(); const hc = this.hc;
+    const refBuf = async (key, size, get, mime) => { const ck = key + ':' + size; let h = hc[ck]; let buf = null;
+      if (!h) { buf = await get(); h = 'b' + hashBuf(buf); hc[ck] = h; }
+      files.set(h, { mime, size, b64: async () => bufToB64(buf || await get()) }); return { ref: h }; };
+    const refData = dataUrl => { if (!dataUrl) return null; const h = 's' + hashStr(dataUrl); const m = /^data:([^;]+);base64,/.exec(dataUrl);
+      files.set(h, { mime: m ? m[1] : 'image/jpeg', size: dataUrl.length * 0.75, b64: async () => dataUrl.slice(dataUrl.indexOf(',') + 1) }); return { ref: h }; };
+    const { template, lvPdf, ...rest } = stripIdx(p);
+    const project = { ...rest, metaHash: undefined,
+      template: template ? await refBuf('tpl:' + p.id + ':' + (p.templateHash || ''), template.byteLength, async () => template, XLSM_TYPE) : null,
+      lvPdf: lvPdf ? await refBuf('lv:' + p.id + ':' + (p.lvHash || ''), lvPdf.byteLength, async () => lvPdf, 'application/pdf') : null };
+    const aufgaben = (await DB.aufgabenOf(p.id)).map(a => ({ ...a, fotos: (a.fotos || []).map(refData).filter(Boolean) }));
+    const plaene = []; for (const { blob, pdf, ...r } of await DB.plaeneOf(p.id)) plaene.push({ ...r,
+      blob: await refBuf('plan:' + r.id, blob.size, () => blob.arrayBuffer(), 'image/jpeg'),
+      pdf: pdf ? await refBuf('planpdf:' + r.id, pdf.size, () => pdf.arrayBuffer(), 'application/pdf') : null });
+    const vorlagen = {}; for (const [k, v] of Object.entries(await getVorlagen(p.id))) vorlagen[k] = { ...v, buf: await refBuf('vl:' + p.id + ':' + k + ':' + (v.name || '') + ':' + (v.added || ''), v.buf.byteLength, async () => v.buf, 'application/octet-stream') };
+    const fotos = (await Fotos.ofProject(p.id)).map(f => ({ id: f.id, entryId: f.entryId, created: f.created, ...refData(f.data) }));
+    const data = { app: 'aufmass', version: 2, project, entries: await DB.byProject(p.id), notes: await DB.notesOf(p.id),
+      nachweise: (await DB.nachweiseOf(p.id)).map(({ pdf, ...r }) => r), bestellungen: (await DB.bestellungenOf(p.id)).map(({ pdf, ...r }) => r),
+      berichte: await DB.berichteOf(p.id), aufgaben, plaene, vorlagen, fotos, firma: await DB.get('kv', 'firma'), anVorlagen: await anVorlagen() };
+    return { data, files };
+  },
+  async backupProject(c, p, force, onProg) {
+    const { data, files } = await this.collect(p);
+    const json = JSON.stringify(data); const hash = hashStr(json); const s = this.st[p.id] || {};
+    if (!force && s.hash === hash && s.saved && todayISO() === new Date(s.saved - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) return null;   // heute schon so gesichert
+    const MAX = 30 * 1024 * 1024; let skipped = 0;
+    const { missing } = await this.post(c, { op: 'have', h: [...files.keys()] });
+    let i = 0; for (const h of missing) { const f = files.get(h); i++; if (!f) continue;
+      if (f.size > MAX) { skipped++; continue; }
+      onProg?.(`${esc(p.name)}: Datei ${i} von ${missing.length} …`);
+      await this.post(c, { op: 'file', h, mime: f.mime, b64: await f.b64() }); }
+    onProg?.(`${esc(p.name)}: Daten …`);
+    await this.post(c, { op: 'save', pid: p.id, name: p.name, date: todayISO(), d: JSON.stringify({ ...data, saved: new Date().toISOString() }) });
+    return { hash, files: files.size, skipped };
+  },
+  lastOk() { const v = Object.values(this.st).map(s => s.ok || 0); return v.length ? Math.max(...v) : 0; }
+};
+/** Google-Skript: Helfer-Briefkasten + Sicherung (Version 2) */
+function boxScript(chef, write) {
+  return `// Aufmaß – dein Google-Konto: Helfer-Briefkasten + automatische Sicherung.
+// Kostenlos, läuft in deinem Google-Konto. Daten liegen in deinem Drive in den Ordnern
+// „Aufmass-Helfer-Briefkasten“ und „Aufmass-Sicherung“.
+// WICHTIG: CHEF ist dein Schlüssel – damit holst du auf einem neuen Handy alles zurück.
+const CHEF = '${chef}';      // nur deine App kann lesen und sichern
+const SCHREIB = '${write}';  // steht im Helfer-Link, kann nur einwerfen
+const ORDNER = 'Aufmass-Helfer-Briefkasten';
+const SICHERUNG = 'Aufmass-Sicherung';
+const TAGE = 60;             // so lange bleiben ältere Tagesstände (die letzten 10 immer)
+function ordner_(n, p) { const it = p ? p.getFoldersByName(n) : DriveApp.getFoldersByName(n); return it.hasNext() ? it.next() : (p ? p.createFolder(n) : DriveApp.createFolder(n)); }
+function datei_(f, n) { const it = f.getFilesByName(n); return it.hasNext() ? it.next() : null; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doPost(e) {
+  try {
+    const m = JSON.parse(e.postData.contents);
+    if (m.k === CHEF && m.op) return out_(sicherung_(m));
+    if (m.k !== SCHREIB) return out_({ error: 'Schlüssel falsch' });
+    const txt = JSON.stringify(m.d || {}); if (txt.length > 400000) return out_({ error: 'zu groß' });
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    const ts = Math.max(Date.now(), Number(PropertiesService.getScriptProperties().getProperty('last') || 0) + 1);
+    PropertiesService.getScriptProperties().setProperty('last', String(ts)); lock.releaseLock();
+    ordner_(ORDNER).createFile(ts + '_' + String((m.d && m.d.helfer) || 'Helfer').replace(/[^A-Za-z0-9]/g, '_').slice(0, 30) + '.json', txt, 'application/json');
+    return out_({ ok: true, ts: ts });
+  } catch (err) { return out_({ error: String(err) }); }
+}
+function sicherung_(m) {
+  const root = ordner_(SICHERUNG), dat = ordner_('dateien', root);
+  if (m.op === 'have') { const da = {}; const it = dat.getFiles(); while (it.hasNext()) da[it.next().getName()] = 1;
+    return { ok: true, missing: (m.h || []).filter(function (h) { return !da[h]; }) }; }
+  if (m.op === 'file') { if (!/^[a-z0-9]+$/.test(m.h)) return { error: 'Name' };
+    if (!datei_(dat, m.h)) dat.createFile(Utilities.newBlob(Utilities.base64Decode(m.b64), m.mime || 'application/octet-stream', m.h)); return { ok: true }; }
+  if (m.op === 'save') { if (!/^[A-Za-z0-9_-]+$/.test(m.pid) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(m.date)) return { error: 'Name' };
+    const f = ordner_(m.pid, root); const name = m.date + '.json';
+    const alt = datei_(f, name); if (alt) alt.setTrashed(true);
+    f.createFile(Utilities.newBlob(m.d, 'application/json', name)); f.setDescription(m.name || '');
+    const list = []; const it = f.getFiles(); while (it.hasNext()) { const x = it.next(); if (/^\\d{4}-\\d{2}-\\d{2}\\.json$/.test(x.getName())) list.push(x); }
+    list.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+    const grenze = Utilities.formatDate(new Date(Date.now() - TAGE * 86400000), 'UTC', 'yyyy-MM-dd');
+    list.forEach(function (x, i) { if (i >= 10 && x.getName() < grenze) x.setTrashed(true); });
+    return { ok: true }; }
+  if (m.op === 'list') { const res = []; const it = root.getFolders();
+    while (it.hasNext()) { const f = it.next(); if (f.getName() === 'dateien') continue; const days = []; const fi = f.getFiles();
+      while (fi.hasNext()) { const n = fi.next().getName(); if (/^\\d{4}-\\d{2}-\\d{2}\\.json$/.test(n)) days.push(n.slice(0, 10)); }
+      days.sort().reverse(); if (days.length) res.push({ pid: f.getName(), name: f.getDescription() || f.getName(), days: days }); }
+    return { ok: true, list: res }; }
+  if (m.op === 'get') { const it = root.getFoldersByName(m.pid); const f = it.hasNext() ? datei_(it.next(), m.date + '.json') : null;
+    if (!f) return { error: 'Stand nicht gefunden' }; return { ok: true, d: f.getBlob().getDataAsString() }; }
+  if (m.op === 'fileget') { const f = datei_(dat, m.h); if (!f) return { error: 'Datei fehlt' }; const b = f.getBlob();
+    return { ok: true, b64: Utilities.base64Encode(b.getBytes()), mime: b.getContentType() }; }
+  return { error: 'unbekannt' };
+}
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.k !== CHEF) return out_({ error: 'Schlüssel falsch' });
+  if (p.ping) { ordner_(ORDNER); ordner_(SICHERUNG); return out_({ ok: true, ping: true, v: 2 }); }
+  const since = Number(p.since || 0), alt = Date.now() - 120 * 86400000, res = [];
+  const it = ordner_(ORDNER).getFiles();
+  while (it.hasNext()) { const f = it.next(); const ts = Number(f.getName().split('_')[0]) || 0;
+    if (ts && ts < alt) { f.setTrashed(true); continue; }          // nach 4 Monaten weg
+    if (ts > since) res.push({ ts: ts, d: JSON.parse(f.getBlob().getDataAsString()) }); }
+  res.sort(function (a, b) { return a.ts - b.ts; });
+  return out_({ ok: true, msgs: res.slice(0, 300) });
+}
+`;
+}
+const agoTxt = t => { if (!t) return 'noch nie'; const m = Math.round((Date.now() - t) / 60000); if (m < 2) return 'gerade eben'; if (m < 60) return `vor ${m} Min`;
+  const d = new Date(t); const same = todayISO() === new Date(t - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); if (same) return 'heute ' + hm;
+  const days = Math.floor((Date.now() - t) / 86400000); return days < 2 ? 'gestern ' + hm : `vor ${days} Tagen`; };
+function gsichCard() { return `<div class="card" id="gsCard"><h3 style="margin-top:0">Sicherung in dein Google-Konto</h3><div id="gsBody"></div></div>`; }
+async function paintGsich() {
+  const box = $('#gsBody'); if (!box) return; const c = await HelferBox.cfg(); const g = GSich.g;
+  if (!c?.u) { box.innerHTML = `<p class="small" style="margin-top:0">Deine Daten liegen bisher <b>nur auf diesem Handy</b>. Ohne Raspberry Pi kann die App alles automatisch in dein eigenes Google Drive sichern – Aufmaß, Berichte, Nachweise, Pläne, Fotos und Vorlagen. Kostenlos, nur du hast Zugriff. Einmal einrichten, ca. 5 Minuten, am besten am PC.</p>
+      <button class="btn primary block" id="gsSet">Google-Sicherung einrichten</button><a href="#" class="small" id="gsRes" style="display:block;margin-top:10px">Neues Handy? Aus Google-Sicherung wiederherstellen</a>`; }
+  else if (!g.v2) { box.innerHTML = `<p class="hint warn" style="margin-top:0">Dein Google-Skript ist noch die alte Version (nur Helfer-Briefkasten). Für die Sicherung einmal den neuen Code einfügen und als <b>neue Version</b> bereitstellen.</p>
+      <button class="btn primary block" id="gsSet">Code aktualisieren</button><button class="btn block" id="gsChk" style="margin-top:8px">Nochmal prüfen</button>`; }
+  else { const projs = await DB.all('projects'); const errs = projs.filter(p => GSich.st[p.id]?.err); const last = GSich.lastOk();
+    box.innerHTML = `<p class="small" style="margin-top:0">${GSich.busy ? '<b>Sichert gerade …</b>' : errs.length ? `<b class="neg">Sicherung fehlgeschlagen: ${esc(GSich.st[errs[0].id].err)}</b>` : last ? `<b style="color:var(--ok)">Gesichert ✓ ${esc(agoTxt(last))}</b>` : '<b>Noch nicht gesichert</b>'}</p>
+      ${projs.length > 1 ? `<div class="small muted" style="margin:-4px 0 8px">${projs.map(p => `${esc(p.name)}: ${GSich.st[p.id]?.err ? '<span class="neg">Fehler</span>' : esc(agoTxt(GSich.st[p.id]?.ok))}`).join('<br>')}</div>` : ''}
+      ${projs.some(p => GSich.st[p.id]?.skipped) ? '<p class="hint warn">Einzelne Dateien über 30 MB (z. B. riesige Plan-PDFs) werden nicht mitgesichert.</p>' : ''}
+      <label class="row small" style="gap:10px;margin:8px 0"><input type="checkbox" id="gsOn" ${g.on !== false ? 'checked' : ''} style="width:22px;height:22px"><span class="grow">automatisch sichern (nach Änderungen, mind. 1× am Tag)</span></label>
+      <button class="btn block" id="gsNow">Jetzt sichern</button><button class="btn block" id="gsRes" style="margin-top:8px">Wiederherstellen …</button>
+      <div id="gsOut"></div>
+      <details style="margin-top:10px"><summary class="small muted">Wiederherstellungs-Link (für ein neues Handy)</summary>
+        <p class="small">Den Link gut aufheben (z. B. in den Notizen oder per Mail an dich selbst) und niemandem schicken – damit kommt man an alle Daten. Auf einem neuen Handy einfach öffnen. Der Schlüssel steht außerdem in deinem Google-Skript (Zeile <code>CHEF</code>).</p>
+        <button class="btn block" id="gsLink">Link kopieren</button></details>
+      <a href="#" class="small" id="gsSet" style="display:block;margin-top:10px">Google-Skript neu einrichten</a>`; }
+  if ($('#gsSet')) $('#gsSet').onclick = ev => { ev.preventDefault(); openBoxSetup(); };
+  if ($('#gsRes')) $('#gsRes').onclick = ev => { ev.preventDefault(); openGoogleRestore(); };
+  if ($('#gsChk')) $('#gsChk').onclick = async () => { try { const v = await GSich.ping(c); if (v >= 2) { GSich.g = { ...GSich.g, v2: true, on: true }; await DB.put('kv', GSich.g, 'gsich'); toast('Neue Version erkannt ✓ – sichere …'); GSich.run(true); } else toast('Immer noch die alte Version – neue Bereitstellung nötig', 4000); } catch (e) { toast('Nicht erreichbar: ' + esc(e.message || e), 4000); } paintGsich(); };
+  if ($('#gsOn')) $('#gsOn').onchange = async ev => { GSich.g = { ...GSich.g, on: ev.target.checked }; await DB.put('kv', GSich.g, 'gsich'); if (ev.target.checked) GSich.soon(1000); };
+  if ($('#gsNow')) $('#gsNow').onclick = async () => { const b = $('#gsNow'); b.disabled = true; b.textContent = 'Sichert …';
+    const ok = await GSich.run(true, t => { if ($('#gsOut')) $('#gsOut').innerHTML = `<p class="hint">${t}</p>`; });
+    if ($('#gsOut')) $('#gsOut').innerHTML = ''; toast(ok ? 'In Google gesichert ✓' : 'Sicherung fehlgeschlagen – siehe Hinweis', 3500); paintGsich(); };
+  if ($('#gsLink')) $('#gsLink').onclick = async () => { const l = `${location.origin}${location.pathname}#gsich=${encodeURIComponent(c.u)}&gk=${encodeURIComponent(c.chef)}`;
+    try { await navigator.clipboard.writeText(l); toast('Link kopiert – gut aufheben'); } catch { prompt('Link kopieren:', l); } };
+}
+async function openGoogleRestore() {
+  const c = await HelferBox.cfg();
+  openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:17px">Aus Google-Sicherung wiederherstellen</div>
+    <div class="muted small">Holt eine Baustelle mit allem (Aufmaß, Berichte, Nachweise, Pläne, Fotos, Vorlagen) zurück.</div></div><button class="x" id="grx">×</button></div>
+    <label class="f">Web-App-URL</label><input class="i" id="grU" value="${esc(c?.u || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="f">Schlüssel <span class="muted">(im Google-Skript Zeile CHEF)</span></label><input class="i" id="grK" type="password" value="${esc(c?.chef || '')}" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn block" id="grGo" style="margin-top:10px">Sicherungen anzeigen</button><div id="grL" style="margin-top:10px"></div>`);
+  $('#grx').onclick = closeSheet;
+  const cc = () => ({ u: $('#grU').value.trim(), chef: $('#grK').value.trim().replace(/^['"]|['"]$/g, '') });
+  $('#grGo').onclick = async () => {
+    const k = cc(); if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(k.u) || !k.chef) { $('#grL').innerHTML = '<p class="hint warn">URL (endet auf /exec) und Schlüssel eintragen.</p>'; return; }
+    $('#grL').innerHTML = '<p class="hint">Lade …</p>';
+    try { const { list } = await GSich.post(k, { op: 'list' });
+      const old = await HelferBox.cfg(); if (!old?.u || old.chef !== k.chef || old.u !== k.u) { await DB.put('kv', { ...(old || {}), u: k.u, chef: k.chef, write: old?.chef === k.chef ? old.write : null, name: old?.name || '' }, 'helfer-box'); GSich.g = { ...GSich.g, v2: true, on: GSich.g.on ?? true }; await DB.put('kv', GSich.g, 'gsich'); }
+      $('#grL').innerHTML = list.length ? list.map(x => `<div class="card" style="padding:10px 12px"><b>${esc(x.name)}</b>${S.projects.some(p => p.id === x.pid) ? ' <span class="pill">auf diesem Handy</span>' : ''}
+          <div class="row" style="gap:8px;margin-top:8px"><select class="i grow" data-grd="${esc(x.pid)}">${x.days.map((d, i) => `<option value="${d}">${i ? '' : 'Neuester Stand · '}${fmtDateShort(d)}</option>`).join('')}</select>
+          <button class="btn primary" data-grp="${esc(x.pid)}">Laden</button></div></div>`).join('') : '<div class="empty">Noch keine Sicherungen in diesem Google-Konto.</div>';
+      $('#grL').querySelectorAll('[data-grp]').forEach(b => b.onclick = async () => { const pid = b.dataset.grp; const date = $('#grL').querySelector(`[data-grd="${pid}"]`).value;
+        b.disabled = true; const st = t => { $('#grL').insertAdjacentHTML('beforeend', ''); b.textContent = t; };
+        try { st('Lade …'); const { d } = await GSich.post(k, { op: 'get', pid, date }); const data = JSON.parse(d);
+          let n = 0; const res = await importBackup(data, async ref => { st(`Datei ${++n} …`); return await GSich.post(k, { op: 'fileget', h: ref }); });
+          if (res) { closeSheet(); toast(`„${esc(res.p.name)}“ vom ${fmtDateShort(date)} wiederhergestellt – ${res.n} Einträge`, 4500); }
+          else { b.disabled = false; b.textContent = 'Laden'; } }
+        catch (e) { console.error(e); b.disabled = false; b.textContent = 'Laden'; toast('Wiederherstellen fehlgeschlagen: ' + esc(e.message || e), 5000); } });
+    } catch (e) { $('#grL').innerHTML = `<p class="hint warn">${esc(e.message || e)}</p>`; }
+  };
+  if (c?.u && c?.chef) $('#grGo').click();
+}
+/**
+ * Sicherung einspielen – Backup-Datei (Version 1, Dateien als Base64 eingebettet)
+ * oder Google-Sicherung (Version 2, Dateien als {ref}, getFile(ref) → { b64, mime }).
+ */
+async function importBackup(data, getFile) {
+  if (data?.app !== 'aufmass') throw new Error('Keine Aufmaß-Sicherung');
+  const res = async v => { if (v == null) return null; if (typeof v === 'string') return { b64: v }; if (v.ref) { if (!getFile) throw new Error('Datei fehlt in der Sicherung'); return await getFile(v.ref); } return null; };
+  const bin = async v => { const f = await res(v); return f ? b64ToBuf(f.b64) : null; };
+  const durl = async v => { if (typeof v === 'string') return v; const f = await res(v); return f ? `data:${f.mime || 'image/jpeg'};base64,${f.b64}` : null; };
+  const pr = data.project; const p = { ...pr, template: await bin(pr.template), lvPdf: await bin(pr.lvPdf) };
+  const exists = (S.projects || []).find(x => x.id === p.id);
+  if (exists && !confirm(`Baustelle „${p.name}“ gibt es schon auf diesem Handy. Mit der Sicherung überschreiben?`)) return null;
+  // erst alles holen, dann schreiben – bricht das Laden ab, bleibt der alte Stand unangetastet
+  const aufgaben = []; for (const a of (data.aufgaben || [])) { const fotos = []; for (const f of (a.fotos || [])) { const d = await durl(f); if (d) fotos.push(d); } aufgaben.push({ ...a, fotos, projectId: p.id }); }
+  const plaene = []; for (const { jpg, pdfB64, blob, pdf, ...n } of (data.plaene || [])) { const jb = await bin(jpg ?? blob); if (!jb) continue; const pb = await bin(pdfB64 ?? pdf);
+    plaene.push({ ...n, projectId: p.id, blob: new Blob([jb], { type: 'image/jpeg' }), ...(pb ? { pdf: new Blob([pb], { type: 'application/pdf' }) } : {}) }); }
+  const vorlagen = {}; for (const [k, v] of Object.entries(data.vorlagen || {})) { const b = await bin(v.buf); if (b) vorlagen[k] = { ...v, buf: b }; }
+  const fotos = []; for (const f of (data.fotos || [])) { const d = f.data || await durl(f.ref ? { ref: f.ref } : null); if (d) fotos.push({ id: f.id, projectId: p.id, entryId: f.entryId, data: d, created: f.created || Date.now() }); }
+  if (exists) for (const e of await DB.byProject(p.id)) await DB.del('entries', e.id);
+  await saveProject(p);
+  for (const e of (data.entries || [])) await DB.put('entries', { ...e, projectId: p.id });
+  for (const n of (data.notes || [])) await DB.put('notes', { ...n, projectId: p.id });
+  for (const n of (data.nachweise || [])) await DB.put('nachweise', { ...n, projectId: p.id });
+  for (const n of (data.bestellungen || [])) await DB.put('bestellungen', { ...n, projectId: p.id });
+  for (const n of (data.berichte || [])) await DB.put('berichte', { ...n, projectId: p.id });
+  for (const a of aufgaben) await DB.put('aufgaben', a);
+  for (const pl of plaene) await DB.put('plaene', pl);
+  for (const f of fotos) await DB.put('fotos', f);
+  if (Object.keys(vorlagen).length) await DB.put('kv', vorlagen, 'vorlagen:' + p.id);
+  if (data.firma && !(await DB.get('kv', 'firma'))) await DB.put('kv', data.firma, 'firma');
+  if (data.anVorlagen?.length) { const have = await anVorlagen(); const ids = new Set(have.map(v => v.id)); await DB.put('kv', [...have, ...data.anVorlagen.filter(v => !ids.has(v.id))], 'an-vorlagen'); }
+  Sync.dirty(p.id);
+  await DB.put('kv', p.id, 'current'); await loadAll(); S.tab = 'erfassen'; render();
+  return { p, n: (data.entries || []).length };
+}
+
+/* =====================================================================
+   Erinnerungen (Banner oben in Erfassen und Notizen)
+   ===================================================================== */
+async function remindCfg() { return { btb: true, woche: true, sich: true, ...((await DB.get('kv', 'remind-cfg')) || {}) }; }
+async function weekSent(wk) {
+  const p = S.p; const ps = (await DB.get('kv', 'pack-sent')) || {}; if (ps[p.id + '|' + wk]) return true;
+  const c = packContents(wk); if (!c.an.every(x => x.sent?.length) || !c.bt.every(x => x.sent?.length)) return false;
+  if (!c.entries.length) return true; const rec = await DB.get('aufmasse', p.id + '|' + wk); return !!rec?.sent?.length;
+}
+async function setPackSent(wk) { const ps = (await DB.get('kv', 'pack-sent')) || {}; ps[S.p.id + '|' + wk] = Date.now(); await DB.put('kv', ps, 'pack-sent'); }
+async function reminders() {
+  const p = S.p; if (!p) return []; const cfg = await remindCfg(); const hide = (await DB.get('kv', 'remind-hide')) || {};
+  const now = new Date(), dow = now.getDay(), hr = now.getHours(), today = todayISO(); const out = [];
+  const hidden = k => (hide[p.id + '|' + k] || '') >= today;
+  const goExport = (sel, wk) => () => { if (wk) S.packWeek = wk; S.tab = 'export'; window.scrollTo(0, 0); render(); setTimeout(() => $(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); };
+  // 1) Bautagesbericht heute (nur wer Berichte schreibt, werktags ab 14 Uhr)
+  if (cfg.btb && dow >= 1 && dow <= 5 && hr >= 14 && (S.berichte || []).length && !S.berichte.some(b => b.datum === today) && !hidden('btb'))
+    out.push({ k: 'btb', icon: '📝', t: 'Heute noch kein Bautagesbericht', btn: 'Anlegen', go: async () => { if (S.tab !== 'notizen') { S.tab = 'notizen'; S.noteView = 'bt'; render(); } openBericht(await newBericht(), true); } });
+  // 2) Woche ans Büro: Fr ab 12 Uhr + Wochenende für die laufende Woche, Mo/Di für die Vorwoche
+  const prevWk = weekOf(new Date(Date.now() - 7 * 86400000 - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)).key;
+  const wk = (dow === 5 && hr >= 12) || dow === 6 || dow === 0 ? curWeek().key : (dow === 1 || dow === 2) ? prevWk : null;
+  if (cfg.woche && wk && !hidden('woche' + wk)) { const c = packContents(wk);
+    if ((c.entries.length || c.an.length || c.bt.length) && !(await weekSent(wk))) { const w = weekByKey(wk);
+      out.push({ k: 'woche' + wk, icon: '📤', t: `KW ${w.week} ist noch nicht ans Büro geschickt`, btn: 'Woche ans Büro', go: goExport('#wpCard', wk) }); } }
+  // 3) Stunden Nachweis ↔ Bericht (gleiche Tage wie oben)
+  if (cfg.woche && wk && !hidden('hc' + wk) && (S.nachweise || []).some(n => anWeek(n).key === wk)) { const bad = hoursCheck({ week: wk }).filter(hcBad).length;
+    if (bad) out.push({ k: 'hc' + wk, icon: '⚠️', t: `Stunden: ${bad}× passt ein Arbeitsnachweis nicht zum Bautagesbericht`, btn: 'Ansehen', go: () => openHoursCheck(wk) }); }
+  // 4) Sicherung
+  if (cfg.sich) {
+    const DAY = 86400000; const box = await HelferBox.cfg();
+    if (GSich.g.v2 && box?.u) { const s = GSich.st[p.id] || {}; const last = s.ok || 0;
+      if (GSich.g.on !== false && (Date.now() - last > 3 * DAY) && !hidden('sich'))
+        out.push({ k: 'sich', icon: '☁️', t: last ? `Letzte Google-Sicherung ${agoTxt(last)}${s.err ? ' – ' + s.err : ''}` : `Google-Sicherung hat noch nicht geklappt${s.err ? ': ' + s.err : ''}`, btn: 'Jetzt sichern',
+          go: async () => { toast('Sichere …'); const ok = await GSich.run(true); toast(ok ? 'In Google gesichert ✓' : 'Sicherung fehlgeschlagen – unter Export → Sicherung nachsehen', 4000); paintReminders(); } }); }
+    else if (Sync.configured()) { const last = Sync.st[p.id]?.ok || 0;
+      if (Date.now() - last > 3 * DAY && !hidden('sich')) out.push({ k: 'sich', icon: '☁️', t: `Letzte Sicherung auf dem Pi ${agoTxt(last)}`, btn: 'Ansehen', go: goExport('#syncCard') }); }
+    else if (!hidden('sich0')) out.push({ k: 'sich0', days: 7, icon: '☁️', t: 'Deine Daten liegen nur auf diesem Handy', btn: 'Sicherung einrichten', go: goExport('#gsCard') });
+  }
+  return out;
+}
+async function paintReminders() {
+  const tab = S.tab; const m = $('#main'); if (!['erfassen', 'notizen'].includes(tab) || !S.p || !m) return;
+  let list = []; try { list = await reminders(); } catch (e) { console.error(e); }
+  if (S.tab !== tab) return; m.querySelector('#remind')?.remove(); if (!list.length) return;
+  m.insertAdjacentHTML('afterbegin', `<div id="remind">${list.map((r, i) => `<div class="rmd"><span class="rmi">${r.icon}</span><div class="grow">${esc(r.t)}</div><button class="btn rmgo" data-rgo="${i}">${esc(r.btn)}</button><button class="rmx" data-rx="${i}" aria-label="ausblenden" title="für heute ausblenden">✕</button></div>`).join('')}</div>`);
+  m.querySelectorAll('[data-rgo]').forEach(b => b.onclick = () => list[+b.dataset.rgo].go());
+  m.querySelectorAll('[data-rx]').forEach(b => b.onclick = async () => { const r = list[+b.dataset.rx]; const hide = (await DB.get('kv', 'remind-hide')) || {};
+    const until = new Date(Date.now() + ((r.days || 1) - 1) * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    hide[S.p.id + '|' + r.k] = until; await DB.put('kv', hide, 'remind-hide'); b.closest('.rmd').remove(); if (!m.querySelector('.rmd')) m.querySelector('#remind')?.remove(); });
+}
+async function remindCard() {
+  const c = await remindCfg();
+  return `<div class="card" id="rmCard"><h3 style="margin-top:0">Erinnerungen</h3><p class="small muted" style="margin-top:0">Als Hinweis oben in „Erfassen“ und „Notizen“ (✕ blendet für heute aus).</p>
+    ${[['btb', 'Bautagesbericht fehlt (werktags ab 14 Uhr)'], ['woche', 'Woche noch nicht ans Büro (Fr ab 12 Uhr, Mo/Di für die Vorwoche) und Stunden-Abweichungen'], ['sich', 'Sicherung älter als 3 Tage / nicht eingerichtet']].map(([k, t]) =>
+      `<label class="row small" style="gap:10px;margin:8px 0"><input type="checkbox" data-rm="${k}" ${c[k] ? 'checked' : ''} style="width:22px;height:22px"><span class="grow">${t}</span></label>`).join('')}</div>`;
+}
+function wireRemindCard() {
+  document.querySelectorAll('#rmCard [data-rm]').forEach(i => i.onchange = async () => { const c = await remindCfg(); c[i.dataset.rm] = i.checked; await DB.put('kv', c, 'remind-cfg'); });
 }
 
 /* ---------------- Start ---------------- */
@@ -4669,6 +5334,7 @@ $('#syncPill').onclick = () => { S.tab = 'export'; render(); setTimeout(() => $(
     if (S.anDropped) { toast(`${S.anDropped} Stunden-Einträge aus Arbeitsnachweisen aus dem Aufmaß entfernt (Vorgabe Büro). Die Stunden stehen weiter in den Arbeitsnachweisen.`, 7000); S.anDropped = 0; }
     setTimeout(() => Aufmass.check(), 800);
     setTimeout(() => HelferBox.start(), 1500);
+    GSich.init().catch(console.error);
     setInterval(() => Aufmass.check(), 10 * 60 * 1000);   // auch wenn die App über Nacht offen bleibt
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Aufmass.check(); });
     if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -4681,7 +5347,7 @@ $('#syncPill').onclick = () => { S.tab = 'export'; render(); setTimeout(() => $(
 })();
 // für Tests
 window.__aufmass_getFirma = () => getFirma();
-window.__aufmass = { hoursCheck, openHoursCheck, buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
+window.__aufmass = { Fotos, GSich, importBackup, saveBackup, openRaumPicker, openRaumEntries, openFortschritt, progData, openStunden, stundenData, simpleXlsx, reminders, paintReminders, openGoogleRestore, hoursCheck, openHoursCheck, buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
 </script>
 </body>
 </html>
