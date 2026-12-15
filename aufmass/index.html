@@ -167,6 +167,8 @@ details.long div{white-space:pre-wrap;margin-top:6px;max-height:260px;overflow:a
 .lvwg{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--panel)}
 .lvwg>summary{display:flex;align-items:center;gap:6px;padding:9px 11px;cursor:pointer;list-style:none;font-size:14.5px}.lvwg>summary::-webkit-details-marker{display:none}
 .lvwe{display:flex;gap:10px;align-items:center;padding:8px 11px;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.hcr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.hcr:first-child{border-top:0}
+.hcdot{width:10px;height:10px;border-radius:50%;flex:none}.hcr a{color:var(--accent)}
 .lvbar{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden;max-width:180px}.lvbar i{display:block;height:100%;background:var(--ok)}
 .seg:has(> button:nth-child(5)) button{font-size:12px;padding:8px 1px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .segn{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--accent-text);font-size:11px;line-height:16px}
@@ -2304,15 +2306,63 @@ async function newNachweisChooser() {
     await DB.put('kv', (await anVorlagen()).filter(x => x.id !== v.id), 'an-vorlagen'); newNachweisChooser(); });
 }
 
+
+/* ---------- Stundenabgleich: Arbeitsnachweise ↔ Bautagesberichte je Person und Tag ----------
+   Nachweis-Stunden sind Zusatzarbeit innerhalb des Arbeitstags → dürfen die Tagesstunden im Bericht nicht übersteigen. */
+function hoursCheck(opt = {}) {
+  const nws = (opt.nachweise || S.nachweise || []).filter(n => !opt.week || anWeek(n).key === opt.week);
+  const brs = (opt.berichte || S.berichte || []).map(b => normBericht(JSON.parse(JSON.stringify(b))));
+  const brOf = d => brs.filter(b => b.datum === d);
+  const acc = new Map();   // datum|Name → Zeile
+  for (const n of nws) {
+    const dd = anDayDates(n);
+    for (const r of (n.rows || [])) { const nm = (r.name || '').trim(); if (!nm) continue;
+      dd.forEach((d, i) => { const h = numDe(r.h?.[i]); if (!h || (opt.date && d !== opt.date)) return;
+        const bs = brOf(d); const people = [...new Set(bs.flatMap(b => [...(b.people || []), ...Object.keys(b.hours || {})]))];
+        const bn = matchWorker(nm, people) || null; const k = d + '|' + (bn || norm(nm));
+        const o = acc.get(k) || { date: d, name: bn || nm, anName: nm, anH: 0, ans: [], hasBericht: bs.length > 0, btbH: bn ? bs.reduce((a, b) => a + numDe(b.hours?.[bn]), 0) : 0, inBericht: !!bn };
+        o.anH += h; if (!o.ans.includes(n)) o.ans.push(n); acc.set(k, o); }); }
+  }
+  const out = [...acc.values()].map(o => ({ ...o, status: !o.hasBericht ? 'keinBericht' : !o.inBericht ? 'nichtImBericht' : !o.btbH ? 'ohneStunden' : o.anH > o.btbH + 1e-9 ? 'zuviel' : 'ok' }));
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'de'));
+}
+const HC_TXT = { ok: 'passt', zuviel: 'mehr als im Bericht', keinBericht: 'kein Bautagesbericht', nichtImBericht: 'nicht im Bericht', ohneStunden: 'im Bericht ohne Stunden' };
+const hcBad = r => r.status !== 'ok';
+function hcLine(r) { return `${WOCHENTAG[new Date(r.date + 'T12:00:00').getDay()].slice(0, 2)} ${fmtDateShort(r.date)} · ${r.name}: Nachweise ${fmtH(r.anH)} Std${r.inBericht ? ` / Bericht ${fmtH(r.btbH) || 0} Std` : ''} – ${HC_TXT[r.status]}`; }
+function hcHint(rows, ctx) {
+  const bad = rows.filter(hcBad); if (!rows.length) return '';
+  if (!bad.length) return `<p class="hint ok" style="margin:6px 0">✓ Stunden passen zu den Bautagesberichten${ctx ? ' (' + ctx + ')' : ''}.</p>`;
+  return `<div class="hint warn" style="margin:6px 0"><b>⚠ ${bad.length} ${bad.length === 1 ? 'Abweichung' : 'Abweichungen'} zum Bautagesbericht</b><br>${bad.slice(0, 6).map(r => esc(hcLine(r))).join('<br>')}${bad.length > 6 ? '<br>…' : ''}</div>`;
+}
+function openHoursCheck(week) {
+  const rows = hoursCheck(week ? { week } : {}); const bad = rows.filter(hcBad);
+  const byDay = new Map(); for (const r of rows) (byDay.get(r.date) || byDay.set(r.date, []).get(r.date)).push(r);
+  const col = st => st === 'ok' ? 'var(--ok)' : st === 'zuviel' ? 'var(--neg,#e03131)' : '#f08c00';
+  openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:18px">Stundenabgleich</div><div class="muted small">Arbeitsnachweise ↔ Bautagesberichte${week ? ' · ' + esc(weekLabel(weekByKey(week)).split(' · ')[0]) : ''}</div></div><button class="x" id="hcx">×</button></div>
+    <p class="small muted" style="margin-top:0">Je Person und Tag: Stunden aus den Arbeitsnachweisen (Zusatzarbeit) gegen die Tagesstunden im Bautagesbericht. Mehr Nachweis- als Tagesstunden – oder gar kein Bericht – wird gewarnt.</p>
+    ${rows.length ? `<p class="${bad.length ? 'hint warn' : 'hint ok'}" style="margin:0 0 10px">${bad.length ? `⚠ ${bad.length} von ${rows.length} passen nicht` : `✓ alle ${rows.length} passen`}</p>` : '<div class="empty">Keine Stunden in Arbeitsnachweisen.</div>'}
+    ${[...byDay.entries()].reverse().map(([d, rs]) => `<h3>${WOCHENTAG[new Date(d + 'T12:00:00').getDay()]}, ${fmtDateShort(d)}</h3><div class="card" style="padding:2px 12px">${rs.map(r => `<div class="hcr" data-d="${d}">
+        <span class="hcdot" style="background:${col(r.status)}"></span><div class="grow"><b>${esc(r.name)}</b>${r.anName !== r.name ? ` <span class="muted small">(${esc(r.anName)})</span>` : ''}
+        <div class="small ${r.status === 'ok' ? 'muted' : ''}" style="${r.status === 'ok' ? '' : 'color:' + col(r.status)}">${HC_TXT[r.status]}</div>
+        <div class="small muted">${r.ans.map(n => `<a href="#" data-hcan="${n.id}">${esc(anShort(n) || 'Nachweis')}</a>`).join(' · ')}</div></div>
+        <div style="text-align:right;white-space:nowrap"><div><b>${fmtH(r.anH)}</b> <span class="small muted">Nachw.</span></div><div><b>${r.inBericht ? fmtH(r.btbH) || 0 : '–'}</b> <span class="small muted">Bericht</span></div></div></div>`).join('')}
+        <button class="btn block hcbt" data-d="${d}" style="margin:8px 0;min-height:36px;font-size:13.5px">${(S.berichte || []).some(b => b.datum === d) ? 'Bautagesbericht öffnen' : '+ Bautagesbericht für den Tag anlegen'}</button></div>`).join('')}`);
+  $('#hcx').onclick = () => { closeSheet(); render(); };
+  document.querySelectorAll('[data-hcan]').forEach(a => a.onclick = ev => { ev.preventDefault(); openNachweis(S.nachweise.find(n => n.id === a.dataset.hcan)); });
+  document.querySelectorAll('.hcbt').forEach(b => b.onclick = async () => { const d = b.dataset.d; const ex = (S.berichte || []).find(x => x.datum === d); openBericht(ex || await newBericht(d), !ex); });
+}
+
 function renderNachweisListe(m) {
   const list = nFilter('an', S.nachweise || []).slice().sort((a, b) => (b.week || '').localeCompare(a.week || '') || (+b.nr || 0) - (+a.nr || 0));
-  m.insertAdjacentHTML('beforeend', vorlagenCard('an') + `<button class="btn primary block" id="anNew" style="margin-bottom:12px">+ Neuer Arbeitsnachweis</button>
+  const hcw = nWeek() === 'alle' ? null : nWeek() === 'aktuell' ? curWeek().key : nWeek(); const hc = hoursCheck(hcw ? { week: hcw } : {}); const hcb = hc.filter(hcBad).length;
+  m.insertAdjacentHTML('beforeend', vorlagenCard('an') + (hc.length ? `<button class="card entry" id="hcOpen" style="width:100%;text-align:left;padding:10px 14px;margin-bottom:12px;${hcb ? 'border-color:var(--neg,#e03131)' : ''}"><div class="grow">${hcb ? `<b style="color:var(--neg,#e03131)">⚠ Stunden passen ${hcb}× nicht zum Bautagesbericht</b>` : '<b style="color:var(--ok)">✓ Stunden passen zu den Bautagesberichten</b>'}<div class="w">Stundenabgleich ansehen ›</div></div></button>` : '') + `<button class="btn primary block" id="anNew" style="margin-bottom:12px">+ Neuer Arbeitsnachweis</button>
     ${list.length ? list.map(n => { const w = anWeek(n); const h = n.rows.reduce((a, r) => a + rowHours(r), 0);
       return `<div class="card entry" data-an="${n.id}" style="padding:12px 14px"><div class="grow"><b>${esc(anLabel(n))}</b> <span class="muted small">${dm(w.from)}–${dm(w.to)}${w.to.slice(0, 4)}</span>
         <div class="w">${esc(n.kunde || n.bauvorhaben || '')}${h ? ' · ' + fmtH(h) + ' Std' : ''}${n.sig ? ' · unterschrieben' : ''}${n.aufmassAt ? ' · im Aufmaß' : ''}${n.sent?.length ? ' · versendet ✓' : ''}</div></div></div>`; }).join('')
       : (S.nachweise || []).length ? '<div class="empty">In dieser Woche keine Arbeitsnachweise.</div>' : '<div class="empty">Noch keine Arbeitsnachweise. Lege einen neuen an – oder öffne eine Notiz und tippe auf „Als Arbeitsnachweis“.</div>'}
     <button class="btn block" id="anFirma" style="margin-top:6px">Firmenkopf &amp; Texte</button>`);
   $('#anNew').onclick = () => newNachweisChooser();
+  if ($('#hcOpen')) $('#hcOpen').onclick = () => openHoursCheck(hcw);
   m.querySelectorAll('[data-an]').forEach(el => el.onclick = () => openNachweis(S.nachweise.find(x => x.id === el.dataset.an)));
   $('#anFirma').onclick = openFirma;
   wireVorlagenCard('an', renderNotizen);
@@ -2340,7 +2390,7 @@ function openNachweis(n, isNew) {
     <h3>Stundennachweis</h3>
     <div id="anRows">${n.rows.map(rowHTML).join('')}</div>
     <button class="btn block" id="anAddRow" style="margin-top:6px" ${n.rows.length >= 6 ? 'disabled' : ''}>+ Mitarbeiter</button>
-    <div class="hint" id="anSum"></div>
+    <div class="hint" id="anSum"></div><div id="anChk"></div>
     <h3>An- und Abfahrt</h3>
     <div class="row"><div class="grow"><label class="f">Zeit je (Std)</label><input class="i" id="anFs" inputmode="decimal" value="${esc(n.anfahrtStd || '')}"></div><label class="row" style="gap:6px;margin-top:22px;width:46%"><input type="checkbox" id="anFsA" ${n.anfahrtAnteilig ? 'checked' : ''} style="width:20px;height:20px">anteilig</label></div>
     <div class="row"><div class="grow"><label class="f">Fahrtkilometer gesamt</label><input class="i" id="anKm" inputmode="decimal" value="${esc(n.km || '')}"></div><label class="row" style="gap:6px;margin-top:22px;width:46%"><input type="checkbox" id="anKmA" ${n.kmAnteilig ? 'checked' : ''} style="width:20px;height:20px">anteilig</label></div>
@@ -2371,6 +2421,7 @@ function openNachweis(n, isNew) {
   };
   const sums = () => { read(); const tot = n.rows.reduce((a, r) => a + rowHours(r), 0);
     $('#anSum').textContent = tot ? `Summe: ${fmtH(tot)} Std` + (n.rows.length > 1 ? ' (' + n.rows.map(r => (r.name || '?') + ' ' + fmtH(rowHours(r))).join(', ') + ')' : '') : '';
+    if ($('#anChk')) $('#anChk').innerHTML = hcHint(hoursCheck({ nachweise: [n, ...(S.nachweise || []).filter(x => x.id !== n.id && anWeek(x).key === anWeek(n).key)] }).filter(r => r.ans.includes(n)), 'diese Woche');
     $('#anAufm').innerHTML = '<div class="small muted">Stunden aus Arbeitsnachweisen kommen nicht ins Aufmaß – das erstellt der Fachplaner nach Prüfung der Nachweise.</div>';
   };
   const wire = () => {
@@ -3371,7 +3422,7 @@ async function openBericht(b, isNew) {
     <div class="row" style="gap:6px;margin-bottom:8px"><button class="btn grow" id="btFromNote" style="font-size:13px">Notiz übernehmen</button><button class="btn grow" id="btFromAuf" style="font-size:13px">Aufmaß des Tages</button></div>
     <div id="btRows"></div>
     <button class="btn block" id="btAdd" style="margin-top:6px">+ Leistung</button>
-    <div class="hint" id="btSum"></div>
+    <div class="hint" id="btSum"></div><div id="btChk"></div>
     <div class="row" style="margin-top:14px"><button class="btn primary grow" id="btSave">Speichern</button></div>
     <button class="btn block" id="btX" style="margin-top:8px">Excel erzeugen</button><div id="btOut"></div>
     ${!isNew ? '<button class="btn danger block" id="btDel" style="margin-top:14px">Bericht löschen</button>' : ''}`);
@@ -3398,7 +3449,8 @@ async function openBericht(b, isNew) {
     if (t) parts.push(`Gesamt ${fmtH(t)} Std`);
     const n = b.rows.filter(r => r.text || r.st || r.who.length).length; if (n > 12) parts.push(`${n} Stichpunkte – passt nicht auf ein Blatt, es wird ein 2. Blatt angelegt`);
     const long = b.rows.filter(r => r.text.length > 62).length; if (long) parts.push(`${long} lange${long === 1 ? 'r' : ''} Stichpunkt${long === 1 ? '' : 'e'} – wird in Excel kleiner geschrieben`);
-    $('#btSum').textContent = parts.join(' · '); };
+    $('#btSum').textContent = parts.join(' · ');
+    if ($('#btChk')) $('#btChk').innerHTML = hcHint(hoursCheck({ berichte: [b, ...(S.berichte || []).filter(x => x.id !== b.id && x.datum !== b.datum)], date: b.datum }), 'Arbeitsnachweise an diesem Tag'); };
   const wire = () => {
     document.querySelectorAll('[data-pp]').forEach(c => c.onclick = () => { read(); const p = c.dataset.pp;
       if (b.people.includes(p)) { b.people = b.people.filter(x => x !== p); delete b.hours[p]; b.rows.forEach(r => r.who = r.who.filter(x => x !== p)); } else b.people.push(p);
@@ -3813,6 +3865,8 @@ function wireWeekPack() {
       row('auf', c.cur ? 'Aufmaß (Zwischenstand)' : 'Aufmaß', c.entries.length, c.entries.length ? `${c.entries.length} Einträge${S.p.manual ? '' : ' · ' + fmtMin(sumMinutes(c.entries))}` : 'keine Einträge') +
       row('an', 'Arbeitsnachweise', c.an.length, c.an.length ? `${c.an.length} · ${fmtH(c.an.reduce((a, n) => a + anHours(n), 0)) || 0} Std${sentAll(c.an) ? ' · versendet ✓' : ''}` : 'keine') +
       row('bt', 'Bautagesberichte', c.bt.length, c.bt.length ? `${c.bt.length} ${c.bt.length === 1 ? 'Tag' : 'Tage'}${c.bt.reduce((a, b) => a + berichtHours(b), 0) ? ' · ' + fmtH(c.bt.reduce((a, b) => a + berichtHours(b), 0)) + ' Std' : ''}${sentAll(c.bt) ? ' · versendet ✓' : ''}` : 'keine');
+    { const hb = hoursCheck({ week: wk }).filter(hcBad); if (hb.length) $('#wpList').insertAdjacentHTML('beforeend', `<button class="hint warn" id="wpHc" style="width:100%;text-align:left;border:0;margin:6px 0 0">⚠ Stunden in Arbeitsnachweisen passen ${hb.length}× nicht zum Bautagesbericht – ansehen ›</button>`); }
+    if ($('#wpHc')) $('#wpHc').onclick = () => openHoursCheck(wk);
     $('#wpList').querySelectorAll('[data-po]').forEach(i => i.onchange = () => { opt[i.dataset.po] = i.checked; });
     $('#wpOut').innerHTML = '';
   };
@@ -4627,7 +4681,7 @@ $('#syncPill').onclick = () => { S.tab = 'export'; render(); setTimeout(() => $(
 })();
 // für Tests
 window.__aufmass_getFirma = () => getFirma();
-window.__aufmass = { buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
+window.__aufmass = { hoursCheck, openHoursCheck, buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
 </script>
 </body>
 </html>
