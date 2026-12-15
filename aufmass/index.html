@@ -652,14 +652,14 @@ function parseLVLines(lines) {
     if (!l || skip(l)) continue;
     if (curT && !cur) { if (curT.intro.length < 120) curT.intro.push(l.replace(/\s{3,}/g, '  ')); continue; }   // Vorbemerkung zum Titel
     if (!cur) continue;
-    if (/^[\d.]+,\d{2,3}\s+\S+$/.test(l)) { cur.qtyLine = l; cur = null; continue; }   // Mengenzeile beendet Langtext
+    if (/^[\d.]+,\d{2,3}\s+\S+$/.test(l)) { cur.qtyLine = l; cur = null; continue; }   // Mengenzeile beendet Langtext (Menge + Einheit)
     if (cur.long.length < 60) cur.long.push(l.replace(/\s{3,}/g, '  '));
   }
   page = Math.max(1, page - 1);            // nach der letzten Seite folgt noch ein Seitenwechsel
   close(lastT); close(lastB);
   for (const k in info) info[k].intro = info[k].intro.join('\n').trim();
   const out = {};
-  for (const k in pos) out[k] = { short: pos[k].short, long: pos[k].long.join('\n').trim(), page: pos[k].page };
+  for (const k in pos) { const q = /^([\d.]+,\d{2,3})\s+(\S+)$/.exec(pos[k].qtyLine || ''); out[k] = { short: pos[k].short, long: pos[k].long.join('\n').trim(), page: pos[k].page, ...(q ? { qty: numDe(q[1].replace(/\./g, '')), unit: q[2].replace(/^Stck?\.?$|^Stk\.?$/i, 'St') } : {}) }; }
   return { titles, info, pos: out, pages: page, printed };
 }
 /** Titel/Bereich einer Position – mit eigenem Namen, falls umbenannt */
@@ -677,6 +677,7 @@ function posTitle(p, pos) {
  * nächste freie Zeile. Ist ein Blatt voll, wird eine Kopie des Blatts angelegt.
  */
 function layout(p, entries) {
+  if (p.manual) return { blaetter: [], place: {}, problems: [] };
   const bl = p.blaetter.map(b => ({
     nr: b.nr, name: b.name, path: b.path, positions: b.positions, clone: false, src: null,
     rows: Array.from({ length: DATA_ROW_LAST - DATA_ROW_FIRST + 1 }, (_, i) => {
@@ -800,6 +801,7 @@ function prepareClone(doc, nr) {
 }
 
 async function buildXlsm(p, entries, opts = {}) {
+  if (p.manual) return buildManualXlsx(p, entries, opts);
   const L = layout(p, entries);
   const wb = await openWorkbook(p.template);
   const zip = wb.zip;
@@ -1222,7 +1224,7 @@ const Sync = {
   },
   async push(p) {
     const entries = await DB.byProject(p.id); const notes = await DB.notesOf(p.id); const nachweise = (await DB.nachweiseOf(p.id)).map(({ pdf, ...r }) => r); const bestellungen = (await DB.bestellungenOf(p.id)).map(({ pdf, ...r }) => r); const berichte = await DB.berichteOf(p.id); const aufgaben = (await DB.aufgabenOf(p.id)).map(({ fotos, ...r }) => ({ ...r, fotos: (fotos || []).length }));
-    if (!p.templateHash) { p.templateHash = hashBuf(p.template); }
+    if (p.manual) p.templateHash = manualHash(p); else if (!p.templateHash) { p.templateHash = hashBuf(p.template); }
     if (p.lvPdf && !p.lvHash) p.lvHash = hashBuf(p.lvPdf);
     const { template, lvPdf, ...metaRaw } = stripIdx(p);
     const metaJson = JSON.stringify({ ...metaRaw, metaHash: undefined });
@@ -1236,7 +1238,7 @@ const Sync = {
     };
     let res = await post({});
     if (res.needMeta) res = await post({ meta: { ...JSON.parse(metaJson), metaHash } });
-    if (res.needTemplate) {
+    if (res.needTemplate && template) {
       const r = await fetch(this.api(`/api/vorlage/${p.id}/${p.templateHash}`), { method: 'PUT', headers: this.hdr({ 'Content-Type': 'application/octet-stream' }), body: template });
       if (!r.ok) throw new Error('Vorlage hochladen fehlgeschlagen (' + r.status + ')');
     }
@@ -1296,10 +1298,11 @@ const weekByKey = key => { const [y, ww] = key.split('-W').map(Number); const ja
 const curWeek = () => weekOf(todayISO());
 const weekEntries = key => S.entries.filter(e => weekOf(e.date).key === key);
 const safeName = s => s.replace(/[^\wäöüÄÖÜß-]+/g, '_').replace(/^_+|_+$/g, '');
-function aufmassFileName(p, w) { return `Aufmass_${safeName(p.name)}_KW${String(w.week).padStart(2, '0')}_${w.year}_${dm(w.from)}-${dm(w.to)}${w.to.slice(0, 4)}.xlsm`; }
+function aufmassFileName(p, w) { return `Aufmass_${safeName(p.name)}_KW${String(w.week).padStart(2, '0')}_${w.year}_${dm(w.from)}-${dm(w.to)}${w.to.slice(0, 4)}.${p.manual ? 'xlsx' : 'xlsm'}`; }
+const zwName = n => n.replace(/(\.xls[mx])$/, '_Zwischenstand$1');
 const AUFMASS_FMT = 2;   // 2 = ohne Aufmaßdaten/Übersicht/Raumbuch
 function weekHash(p, list) {
-  if (!p.templateHash) p.templateHash = hashBuf(p.template);
+  if (p.manual) p.templateHash = manualHash(p); else if (!p.templateHash) p.templateHash = hashBuf(p.template);
   return hashStr(JSON.stringify([p.templateHash, !!p.countExisting, list.map(e => [e.id, e.pos, e.qty, e.raum, e.sk, e.date]).sort((a, b) => a[0] < b[0] ? -1 : 1)]));
 }
 const XLSM_TYPE = 'application/vnd.ms-excel.sheet.macroEnabled.12';
@@ -1407,7 +1410,7 @@ async function markSent(rec, via) {
 function render() {
   const p = S.p; setTimeout(() => HelferBox.badge(), 0);
   $('#projName').textContent = p ? p.name : 'Aufmaß';
-  $('#projSub').textContent = p ? `${p.positions.length} Positionen · ${p.blaetter.length} Blätter${p.lv ? ' · LV' : ''}` : 'Keine Baustelle';
+  $('#projSub').textContent = p ? `${p.positions.length} Positionen · ${p.manual ? 'eigenes Aufmaß' : p.blaetter.length + ' Blätter'}${p.lv ? ' · LV' : ''}` : 'Keine Baustelle';
   const cw = curWeek(); const op = p ? weekEntries(cw.key).length : 0;
   $('#openPill').textContent = `KW ${cw.week}: ${op}` + (op ? ` · ${fmtMin(sumMinutes(weekEntries(cw.key)), true)}` : ''); $('#openPill').classList.toggle('hidden', !p || !op);
   $('#tabs').classList.toggle('hidden', !p);
@@ -1421,9 +1424,17 @@ function render() {
 /* ----- Einrichtung / neue Baustelle ----- */
 function renderSetup(opts = {}) {
   const m = $('#main');
+  if (!opts.replace && S.setupMode === 'manual') {
+    m.innerHTML = `<div class="card"><h2>Neue Baustelle</h2>
+      <div class="seg" style="margin:-2px 0 10px"><button data-sm="file">Mit Aufmaß-Datei</button><button data-sm="manual" class="on">Selbst einrichten</button></div>
+      <p class="muted small" style="margin-top:0">Ohne Datei vom Büro: Positionen selbst eintragen. Das Aufmaß wird als eigene Excel erzeugt (Position, Raum, Stromkreis, Menge – ohne Zeiten).</p>${manualSetupHTML()}</div>`;
+    m.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { S.setupMode = b.dataset.sm; renderSetup(opts); });
+    wireManualSetup(); return;
+  }
   m.innerHTML = `
   <div class="card">
     <h2>${opts.replace ? 'Vorlage ersetzen' : 'Neue Baustelle'}</h2>
+    ${opts.replace ? '' : '<div class="seg" style="margin:-2px 0 10px"><button data-sm="file" class="on">Mit Aufmaß-Datei</button><button data-sm="manual">Selbst einrichten</button></div>'}
     <p class="muted small" style="margin-top:-4px">${opts.replace
       ? 'Lade die neue Aufmaß-Datei vom Büro (z. B. nach der Abrechnung mit aktualisierten „bisher“-Mengen). Deine Einträge bleiben erhalten.'
       : 'Lade die Aufmaß-Datei aus der Handwerkersoftware (.xlsm) und optional das LV als PDF. Die Dateien bleiben auf diesem Gerät.'}</p>
@@ -1446,6 +1457,7 @@ function renderSetup(opts = {}) {
     3. Unter <b>Blätter</b> siehst du live, wo jeder Eintrag in der Excel landet.<br>
     4. Unter <b>Export</b> die ausgefüllte Aufmaß-Datei erzeugen und ans Büro schicken.<br><br>
     Schon Daten gesichert? <a href="#" id="sSrv">Vom Server wiederherstellen</a> · <a href="#" id="sRestore">Backup-Datei laden</a></div>`}`;
+  m.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { S.setupMode = b.dataset.sm; renderSetup(opts); });
   const fx = $('#sX'), fp = $('#sP');
   fx.onchange = () => $('#sXn').textContent = fx.files[0]?.name || 'Datei wählen …';
   fp.onchange = () => $('#sPn').textContent = fp.files[0]?.name || 'Datei wählen …';
@@ -1472,7 +1484,7 @@ function renderSetup(opts = {}) {
       let p;
       if (opts.replace) {
         p = S.p;
-        if (tpl) { mergeOldPositions(tpl, p); Object.assign(p, { blattOnly: !!tpl.blattOnly, template: buf, templateName: xf.name, templateDate: Date.now(), positions: tpl.positions, rooms: tpl.rooms, sks: tpl.sks, blaetter: tpl.blaetter, header: tpl.header, headerRow: tpl.headerRow, uncounted: tpl.uncounted, uncountedCells: tpl.uncountedCells, countExisting: false }); }
+        if (tpl) { mergeOldPositions(tpl, p); delete p.manual; Object.assign(p, { blattOnly: !!tpl.blattOnly, template: buf, templateName: xf.name, templateDate: Date.now(), positions: tpl.positions, rooms: tpl.rooms, sks: tpl.sks, blaetter: tpl.blaetter, header: tpl.header, headerRow: tpl.headerRow, uncounted: tpl.uncounted, uncountedCells: tpl.uncountedCells, countExisting: false }); }
         if (lv) { p.lv = lv; p.lvName = pf.name; p.lvPdf = pdfBuf; p.lvHash = null; }
       } else {
         p = { id: uid(), name: ($('#sName').value.trim() || xf.name.replace(/\.[^.]+$/, '')), created: Date.now(),
@@ -1508,8 +1520,8 @@ function lvTree(p) {
   const lv = p.lv || {}; const tree = new Map();
   for (const x of p.positions) {
     const t = posTitle(p, x.pos); const parts = x.pos.split('.');
-    const bk = parts[0] + '.', tk = parts.length > 2 && parts[1] !== '00' ? parts[0] + '.' + parts[1] + '.' : null;
-    if (!tree.has(bk)) tree.set(bk, { key: bk, name: t.bereich || '', titles: new Map(), direct: [] });
+    const bk = parts.length > 1 ? parts[0] + '.' : '·', tk = parts.length > 2 && parts[1] !== '00' ? parts[0] + '.' + parts[1] + '.' : null;
+    if (!tree.has(bk)) tree.set(bk, { key: bk, name: bk === '·' ? 'Eigene Positionen' : t.bereich || '', titles: new Map(), direct: [] });
     const B = tree.get(bk);
     if (tk) { if (!B.titles.has(tk)) B.titles.set(tk, { key: tk, name: t.titel || '', items: [] }); B.titles.get(tk).items.push(x); }
     else B.direct.push(x);
@@ -1598,6 +1610,197 @@ function wireLvBody(state) {
   document.querySelectorAll('#lvbBody .lvti').forEach(b => b.onclick = () => openTitle(posTitle(S.p, b.dataset.pos).key, () => openLvBrowser(state)));
 }
 
+
+/* =====================================================================
+   Eigene Baustelle ohne Datei: Positionen selbst anlegen (oder aus dem
+   LV-PDF), Aufmaß wird als eigene, saubere Excel erzeugt (ohne Zeiten).
+   ===================================================================== */
+const MAN_UNITS = ['m', 'St', 'psch', 'm²', 'h', 'kg', 'Satz'];
+function manualHash(p) { return 'm' + hashStr(JSON.stringify((p.positions || []).map(x => [x.pos, x.text, x.unit, x.L]))); }
+function mkManualPos(pos, text, unit, L, i) {
+  return { pos: String(pos), row: i, text: String(text || '').trim(), fullText: String(text || '').trim(), unit: unit || 'St', D: 0, E: 0, F: 0, G: 0, H: 0, K: 0, L: +L || 0, rK: 0, rL: 0, O: 0, inBlatt: true };
+}
+/** Zeilen wie „NYM-J 3x1,5; m; 500“ oder „01.02 Steckdose 2-fach | St“ → Positionen */
+function parseManualLines(text, start = 1) {
+  const out = []; let n = start;
+  for (const raw of String(text || '').split('\n')) {
+    let l = raw.trim(); if (!l) continue;
+    let pos = null; const m = /^(\d{1,3}(?:\.\d{1,4}){0,3}[a-z]?)\s+(.+)$/i.exec(l); if (m && /\./.test(m[1])) { pos = m[1]; l = m[2]; }
+    const parts = l.split(/\s*[;|\t]\s*/); let txt = parts[0], unit = parts[1] || '', L = parts[2] || '';
+    if (!unit) { const u = /\s+(m²|m2|m|St|Stk|Stück|psch|h|Std|kg|Satz)\.?$/i.exec(txt); if (u) { unit = u[1]; txt = txt.slice(0, u.index); } }
+    unit = ({ stk: 'St', 'stück': 'St', st: 'St', m2: 'm²', std: 'h', psch: 'psch' })[unit.toLowerCase()] || unit || 'St';
+    out.push(mkManualPos(pos || String(n), txt, unit, numDe(L), n)); n++;
+  }
+  return out;
+}
+function manualFromLV(lv) {
+  return Object.entries(lv.pos || {}).sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true }))
+    .map(([pos, x], i) => mkManualPos(pos, x.short, x.unit || 'St', x.qty || 0, i + 1));
+}
+function manualTouched(p) { S._pmFor = null; p._roomNorm = null; p._roomVocab = null; p.templateHash = manualHash(p); buildIndex(p); }
+
+/* ---------- Anlegen ---------- */
+function manualSetupHTML() {
+  return `<div id="manBox">
+    <label class="f">Name der Baustelle</label><input class="i" id="mnName" placeholder="z. B. Kita Sonnenschein">
+    <div class="row"><div class="grow"><label class="f">Kunde</label><input class="i" id="mnKu" placeholder="z. B. Stadt Buxtehude"></div></div>
+    <label class="f">Bauvorhaben</label><input class="i" id="mnBv" placeholder="z. B. Sanierung Elektro EG">
+    <label class="f">Objektadresse</label><input class="i" id="mnAd" placeholder="Straße, Ort">
+    <label class="f">Positionen – eine pro Zeile <span class="muted">(Bezeichnung; Einheit; LV-Menge)</span></label>
+    <textarea class="i" id="mnPos" rows="6" placeholder="NYM-J 3x1,5; m&#10;Steckdose 2-fach UP; St&#10;Datenkabel Kat 7; m; 400&#10;01.02.0010 Leuchte Typ A; St"></textarea>
+    <p class="hint">Nummern sind optional – ohne Nummer zählt die App 1, 2, 3 … Später kannst du jederzeit Positionen ergänzen (Export → Positionen &amp; Räume oder direkt bei der Suche).</p>
+    <label class="f">LV als PDF – optional, statt der Liste oben</label>
+    <label class="file"><input type="file" id="mnLv" accept=".pdf,application/pdf"><span class="n" id="mnLvn">Datei wählen …</span></label>
+    <label class="f">Räume – optional, einer pro Zeile oder mit Komma</label>
+    <textarea class="i" id="mnRooms" rows="3" placeholder="B101, B102, Flur EG, Technik"></textarea>
+    <p class="hint">Neue Räume merkt sich die App beim Erfassen automatisch.</p>
+    <div class="prog" id="mnProg"><div></div></div><p class="hint" id="mnMsg"></p>
+    <div class="row" style="margin-top:14px">${S.p ? '<button class="btn" id="mnCancel">Abbrechen</button>' : ''}<button class="btn primary grow" id="mnGo">Baustelle anlegen</button></div></div>`;
+}
+function wireManualSetup() {
+  $('#mnLv').onchange = () => $('#mnLvn').textContent = $('#mnLv').files[0]?.name || 'Datei wählen …';
+  if ($('#mnCancel')) $('#mnCancel').onclick = () => render();
+  $('#mnGo').onclick = async () => {
+    const msg = $('#mnMsg'), prog = $('#mnProg'), bar = prog.firstElementChild; msg.className = 'hint'; msg.textContent = '';
+    const name = $('#mnName').value.trim(); if (!name) { msg.className = 'hint warn'; msg.textContent = 'Bitte einen Namen eintragen.'; $('#mnName').focus(); return; }
+    let positions = parseManualLines($('#mnPos').value); let lv = null, pdfBuf = null; const pf = $('#mnLv').files[0];
+    $('#mnGo').disabled = true;
+    try {
+      if (pf) { msg.textContent = 'Lese LV …'; prog.style.display = 'block'; pdfBuf = await pf.arrayBuffer();
+        lv = parseLVLines(await pdfLines(pdfBuf.slice(0), f => bar.style.width = (f * 95) + '%'));
+        if (!positions.length) positions = manualFromLV(lv); }
+      if (!positions.length) { msg.className = 'hint warn'; msg.textContent = 'Bitte mindestens eine Position eintragen (oder ein LV-PDF wählen).'; $('#mnGo').disabled = false; prog.style.display = 'none'; return; }
+      const rooms = [...new Set($('#mnRooms').value.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean))];
+      const p = { id: uid(), name, created: Date.now(), manual: true, template: null, templateName: 'eigenes Aufmaß', templateDate: Date.now(),
+        positions, rooms, sks: [], blaetter: [], header: '', headerRow: 0, uncounted: [], uncountedCells: 0, countExisting: false,
+        lv, lvName: pf?.name || null, lvPdf: lv ? pdfBuf : null, titleAlias: {},
+        anKunde: { kunde: $('#mnKu').value.trim(), bauvorhaben: $('#mnBv').value.trim() || name, adresse: $('#mnAd').value.trim() } };
+      p.templateHash = manualHash(p);
+      await saveProject(p); await DB.put('kv', p.id, 'current'); await loadAll(); S.tab = 'erfassen'; render();
+      toast(`<b>Baustelle angelegt:</b> ${positions.length} Positionen${rooms.length ? ', ' + rooms.length + ' Räume' : ''}${lv ? ' · LV' : ''}`, 4000);
+    } catch (e) { console.error(e); msg.className = 'hint warn'; msg.textContent = 'Fehler: ' + (e.message || e); $('#mnGo').disabled = false; prog.style.display = 'none'; }
+  };
+}
+
+/* ---------- Positionen & Räume bearbeiten ---------- */
+function openPosEditor(focusText) {
+  const p = S.p; const used = new Map(); for (const e of S.entries) used.set(e.pos, (used.get(e.pos) || 0) + 1);
+  const list = p.positions.slice().sort((a, b) => a.pos.localeCompare(b.pos, 'de', { numeric: true }));
+  const unitSel = (id, v) => `<select class="i" id="${id}" style="width:96px">${[...new Set([...MAN_UNITS, v].filter(Boolean))].map(u => `<option ${u === v ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>`;
+  openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:18px">Positionen &amp; Räume</div><button class="x" id="pex">×</button></div>
+    <div class="card" style="padding:10px 12px"><b>Neue Position</b>
+      <div class="row" style="margin-top:6px;gap:6px"><input class="i" id="peNr" placeholder="Nr." style="width:86px"><input class="i grow" id="peT" placeholder="Bezeichnung" value="${esc(focusText || '')}"></div>
+      <div class="row" style="margin-top:6px;gap:6px">${unitSel('peU', 'St')}<input class="i grow" id="peL" inputmode="decimal" placeholder="LV-Menge (optional)"><button class="btn primary" id="peAdd">+</button></div>
+      <details style="margin-top:8px"><summary class="small muted">Mehrere auf einmal einfügen</summary>
+        <textarea class="i" id="peBulk" rows="4" placeholder="NYM-J 3x1,5; m&#10;Steckdose 2-fach; St" style="margin-top:6px"></textarea><button class="btn block" id="peBulkGo" style="margin-top:6px">Alle hinzufügen</button></details></div>
+    <h3>${list.length} Positionen</h3>
+    ${list.map(x => `<div class="entry pe" data-pp="${esc(x.pos)}"><div class="grow"><div style="font-weight:600">${esc(x.text)}</div><div class="w">${esc(x.pos)} · ${esc(x.unit)}${x.L ? ' · LV ' + fmt(x.L) : ''}${used.get(x.pos) ? ' · ' + used.get(x.pos) + ' Einträge' : ''}</div></div><span class="muted">›</span></div>`).join('')}
+    <h3>Räume</h3>
+    <textarea class="i" id="peRooms" rows="5">${esc((p.rooms || []).join('\n'))}</textarea>
+    <button class="btn block" id="peRoomsSave" style="margin-top:6px">Räume speichern</button>
+    <h3>Kunde (für Arbeitsnachweise)</h3>
+    <label class="f">Kunde</label><input class="i" id="peKu" value="${esc(p.anKunde?.kunde || '')}">
+    <label class="f">Bauvorhaben</label><input class="i" id="peBv" value="${esc(p.anKunde?.bauvorhaben || '')}">
+    <label class="f">Objektadresse</label><input class="i" id="peAd" value="${esc(p.anKunde?.adresse || '')}">
+    <button class="btn block" id="peKuSave" style="margin-top:8px">Kunde speichern (alle Nachweise dieser Baustelle)</button>`);
+  $('#pex').onclick = () => { closeSheet(); render(); };
+  const nextNr = () => { const nums = p.positions.map(x => +x.pos).filter(n => Number.isInteger(n)); return String(nums.length ? Math.max(...nums) + 1 : p.positions.length + 1); };
+  const save = async msg => { manualTouched(p); await saveProject(p); toast(msg); };
+  $('#peAdd').onclick = async () => { const t = $('#peT').value.trim(); if (!t) { $('#peT').focus(); return; }
+    let nr = $('#peNr').value.trim() || nextNr(); if (p.positions.some(x => x.pos === nr)) { toast('Nummer ' + esc(nr) + ' gibt es schon'); return; }
+    p.positions.push(mkManualPos(nr, t, $('#peU').value, numDe($('#peL').value), p.positions.length + 1)); await save('Position ' + esc(nr) + ' angelegt'); openPosEditor(); };
+  $('#peBulkGo').onclick = async () => { const add = parseManualLines($('#peBulk').value, +nextNr() || p.positions.length + 1).filter(x => !p.positions.some(y => y.pos === x.pos));
+    if (!add.length) return; p.positions.push(...add); await save(add.length + ' Positionen angelegt'); openPosEditor(); };
+  document.querySelectorAll('.pe').forEach(el => el.onclick = () => openPosEdit(el.dataset.pp));
+  $('#peRoomsSave').onclick = async () => { p.rooms = [...new Set($('#peRooms').value.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean))]; await save(p.rooms.length + ' Räume gespeichert'); };
+  $('#peKuSave').onclick = async () => { await setBaustellenKunde({ kunde: $('#peKu').value.trim(), bauvorhaben: $('#peBv').value.trim(), adresse: $('#peAd').value.trim() }); };
+  if (focusText) setTimeout(() => $('#peT')?.focus(), 250);
+}
+function openPosEdit(pos) {
+  const p = S.p; const x = p.positions.find(y => y.pos === pos); if (!x) return; const n = S.entries.filter(e => e.pos === pos).length;
+  openSheet(`<div class="head"><div class="grow" style="font-weight:700;font-size:18px">Position ${esc(x.pos)}</div><button class="x" id="pdx">×</button></div>
+    <label class="f">Bezeichnung</label><input class="i" id="pdT" value="${esc(x.text)}">
+    <div class="row"><div><label class="f">Einheit</label><select class="i" id="pdU" style="width:110px">${[...new Set([...MAN_UNITS, x.unit])].map(u => `<option ${u === x.unit ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>
+      <div class="grow"><label class="f">LV-Menge</label><input class="i" id="pdL" inputmode="decimal" value="${x.L ? fmt(x.L) : ''}"></div></div>
+    <button class="btn primary block" id="pdS" style="margin-top:14px">Speichern</button>
+    <button class="btn danger block" id="pdD" style="margin-top:14px" ${n ? 'disabled' : ''}>Position löschen</button>
+    ${n ? `<p class="hint">Löschen geht nicht: ${n} Einträge benutzen diese Position.</p>` : ''}`);
+  $('#pdx').onclick = () => openPosEditor();
+  $('#pdS').onclick = async () => { x.text = x.fullText = $('#pdT').value.trim() || x.text; x.unit = $('#pdU').value; x.L = numDe($('#pdL').value); manualTouched(p); await saveProject(p); toast('Gespeichert'); openPosEditor(); };
+  $('#pdD').onclick = async () => { if (!confirm(`Position ${x.pos} löschen?`)) return; p.positions = p.positions.filter(y => y !== x); manualTouched(p); await saveProject(p); openPosEditor(); };
+}
+/** Kunde/Bauvorhaben/Adresse einmal pro Baustelle – gilt für alle Arbeitsnachweise */
+async function setBaustellenKunde(k, exceptId) {
+  const p = S.p; p.anKunde = { ...k }; await saveProject(p); let n = 0;
+  for (const x of (S.nachweise || [])) { if (x.id === exceptId) continue;
+    if (x.kunde !== k.kunde || x.bauvorhaben !== k.bauvorhaben || x.adresse !== k.adresse) { Object.assign(x, { kunde: k.kunde, bauvorhaben: k.bauvorhaben, adresse: k.adresse }); x.pdf = null; await saveNachweis(x); n++; } }
+  toast(`Kunde für die Baustelle gespeichert${n ? ` · ${n} weitere Nachweise angepasst` : ''}`);
+}
+
+/* ---------- Blätter-Ansicht für eigene Baustellen ---------- */
+function renderManualSheet() {
+  const m = $('#main'); if (!S.listWeek) S.listWeek = curWeek().key;
+  const list = weekEntries(S.listWeek); const by = new Map(); for (const e of list) (by.get(e.pos) || by.set(e.pos, []).get(e.pos)).push(e);
+  const pos = [...by.keys()].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  m.innerHTML = weekChips(S.listWeek) + `<p class="muted small" style="margin:0 2px 8px">So sieht das Aufmaß ${esc(weekLabel(weekByKey(S.listWeek)).split(' · ')[0])} in der Excel aus (eigene Baustelle, ohne Zeiten).</p>
+    ${pos.length ? pos.map(pp => { const x = posMap().get(pp); const es = by.get(pp).sort((a, b) => (a.raum || '').localeCompare(b.raum || '', 'de', { numeric: true }) || a.date.localeCompare(b.date));
+      return `<div class="card" style="padding:8px 12px"><div class="row"><div class="grow"><span class="muted small">${esc(pp)}</span> <b>${esc(x?.text || '')}</b></div><b>${fmt(es.reduce((a, e) => a + e.qty, 0))} ${esc(x?.unit || '')}</b></div>
+        <table class="tbl" style="margin-top:6px">${es.map(e => `<tr data-id="${e.id}"><td>${esc(e.raum || '–')}${e.sk ? ' <span class="muted">· SK ' + esc(e.sk) + '</span>' : ''}</td><td class="muted small">${fmtDateShort(e.date)}</td><td style="text-align:right">${fmt(e.qty)}</td></tr>`).join('')}</table></div>`; }).join('')
+      : '<div class="empty">Keine Einträge in dieser Woche.</div>'}`;
+  m.querySelectorAll('[data-wk]').forEach(x => x.onclick = () => { S.listWeek = x.dataset.wk; renderManualSheet(); });
+  m.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => openEntryForm({ entry: S.entries.find(e => e.id === tr.dataset.id) }));
+}
+
+/* ---------- Excel für eigene Baustellen (von Grund auf, ohne Zeiten) ---------- */
+async function buildManualXlsx(p, entries) {
+  const X = s => esc(String(s ?? '')); const col = i => colLetter(i + 1);
+  const wk = entries.length ? weekOf(entries.slice().sort((a, b) => a.date.localeCompare(b.date))[0].date) : curWeek(); const w = weekByKey(wk.key || wk);
+  const k = p.anKunde || {};
+  const rows = []; const R = (cells, ht) => { rows.push({ cells, ht }); return rows.length; };
+  const s = (v, st = 0) => ({ t: 's', v, st }), n = (v, st = 4) => ({ t: 'n', v, st }), f = (fm, v, st = 5) => ({ t: 'f', f: fm, v, st });
+  R([s(`Aufmaß – ${p.name}`, 2)], 22);
+  if (k.kunde) R([s('Kunde:', 1), s(k.kunde)]);
+  if (k.bauvorhaben || k.adresse) R([s('Bauvorhaben:', 1), s([k.bauvorhaben, k.adresse].filter(Boolean).join(' · '))]);
+  R([s('Zeitraum:', 1), s(`KW ${w.week}/${w.year} · ${fmtDateShort(w.from)} – ${fmtDateShort(w.to)}`)]);
+  R([]);
+  const head = R(['Pos.', 'Bezeichnung', 'Raum', 'Stromkreis', 'Datum', 'Menge', 'Einheit'].map(h => s(h, 3)));
+  const by = new Map(); for (const e of entries) (by.get(e.pos) || by.set(e.pos, []).get(e.pos)).push(e);
+  const sums = [];
+  for (const pp of [...by.keys()].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))) {
+    const x = p.positions.find(y => y.pos === pp) || { text: pp, unit: '' };
+    const es = by.get(pp).sort((a, b) => (a.raum || '').localeCompare(b.raum || '', 'de', { numeric: true }) || a.date.localeCompare(b.date));
+    const first = rows.length + 1;
+    es.forEach((e, i) => R([s(i ? '' : pp), s(i ? '' : x.text, 7), s(e.raum || ''), s(e.sk || ''), s(fmtDateShort(e.date)), n(e.qty), s(x.unit)]));
+    const tot = es.reduce((a, e) => a + e.qty, 0); const last = rows.length;
+    R([s('', 6), s('Summe ' + pp, 6), s('', 6), s('', 6), s('', 6), f(`SUM(F${first}:F${last})`, tot), s(x.unit, 6)]);
+    sums.push([pp, x.text, tot, x.unit, x.L || '']); R([]);
+  }
+  const sheetXml = (rs, cols, extra = '') => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${NS}" xmlns:r="${NS_R}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" TABSELECTED/></sheetViews><sheetFormatPr defaultRowHeight="15"/>
+<cols>${cols.map((wd, i) => `<col min="${i + 1}" max="${i + 1}" width="${wd}" customWidth="1"/>`).join('')}</cols><sheetData>${rs.map((r, ri) => `<row r="${ri + 1}"${r.ht ? ` ht="${r.ht}" customHeight="1"` : ''}>${r.cells.map((c, ci) => {
+    const ref = col(ci) + (ri + 1); if (c.t === 'n') return `<c r="${ref}" s="${c.st}"><v>${c.v}</v></c>`; if (c.t === 'f') return `<c r="${ref}" s="${c.st}"><f>${c.f}</f><v>${c.v}</v></c>`;
+    return c.v === '' && !c.st ? '' : `<c r="${ref}" s="${c.st}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`; }).join('')}</row>`).join('')}</sheetData>${extra}
+<pageMargins left="0.5" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const sumRows = [{ cells: [s(`Summen – ${p.name} – KW ${w.week}/${w.year}`, 2)], ht: 22 }, { cells: [] }, { cells: ['Pos.', 'Bezeichnung', 'Menge', 'Einheit', 'LV-Menge'].map(h => s(h, 3)) },
+    ...sums.map(([pp, t, q, u, L]) => ({ cells: [s(pp), s(t, 7), n(q), s(u), L === '' ? s('') : n(L)] }))];
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS_PKG}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="${NS_R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Aufmaß KW ${w.week}" sheetId="1" r:id="rId1"/><sheet name="Summen" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'Aufmaß KW ${w.week}'!$${head}:$${head}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+  zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS_PKG}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  zip.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.###"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9ECEF"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"/><diagonal/></border><border><left/><right/><top style="thin"/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  zip.file('xl/worksheets/sheet1.xml', sheetXml(rows, [12, 46, 18, 12, 12, 11, 9], `<autoFilter ref="A${head}:G${Math.max(head, rows.length)}"/>`.replace(/.*/, '')).replace('TABSELECTED', 'tabSelected="1"'));
+  zip.file('xl/worksheets/sheet2.xml', sheetXml(sumRows, [12, 52, 12, 9, 12]).replace(' TABSELECTED', ''));
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: XLSX_TYPE });
+  return { blob, layout: { blaetter: [], place: {}, problems: [] }, brsCount: 0, newCols: 0, hidden: 0, visible: 2 };
+}
+
 function renderErfassen() {
   const m = $('#main');
   m.innerHTML = `
@@ -1621,7 +1824,9 @@ function renderErfassen() {
     S.qQty = qty; S.qRaum = raum;
     const same = results.length > 1 ? results.filter(r => r.x.text === results[0].x.text && !r.x.repl).length : 0;
     info.innerHTML = (same > 1 ? `<p class="hint warn" style="margin:0 0 8px">„${esc(results[0].x.text)}“ gibt es ${same}× in verschiedenen Titeln – auf den Titel unter der Bezeichnung achten.</p>` : '') + (qty != null ? `<span class="qchip">Menge ${fmt(qty)}</span> ` : '') + (raum ? `<span class="qchip">Raum ${esc(raum)}</span>` : '') + (partial ? '<p class="hint">Keine Position passt auf alle Wörter – das sind die besten Teiltreffer:</p>' : '');
-    box.innerHTML = results.length ? results.map(r => resultHTML(r.x)).join('') : '<div class="empty">Nichts gefunden.</div>';
+    box.innerHTML = (results.length ? results.map(r => resultHTML(r.x)).join('') : '<div class="empty">Nichts gefunden.</div>')
+      + (S.p.manual ? `<button class="btn block" id="newPosBtn" style="margin-top:8px">+ „${esc(q.value.replace(/\s+\d+([.,]\d+)?\s*$/, '').trim())}“ als neue Position anlegen</button>` : '');
+    if ($('#newPosBtn')) $('#newPosBtn').onclick = ev => { ev.stopPropagation(); openPosEditor(q.value.replace(/\s+\d+([.,]\d+)?\s*$/, '').trim()); };
   };
   q.oninput = run; run();
   $('#res').onclick = ev => { const tl = ev.target.closest('.tlink'); if (tl) { ev.stopPropagation(); openTitle(tl.dataset.key); return; } const r = ev.target.closest('.res'); if (r) { const nl = S.noteLink;
@@ -1697,11 +1902,12 @@ function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
     const mpu = minPerUnit(x);
     $('#fmin').innerHTML = mpu ? `Bauzeit: ${fmt(mpu)} Min je ${esc(x.unit)}${v ? ` → <b>${fmtMin(mpu * v)}</b>` : ''}` : '<span class="muted">Bauzeit: keine Zeit hinterlegt</span>';
     const r = fr.value.trim();
-    const inRb = !r || rooms.includes(r) || /^Arbeitsnachweis\s+\d+/i.test(r);
+    const inRb = S.p.manual || !r || rooms.includes(r) || /^Arbeitsnachweis\s+\d+/i.test(r);
     $('#frh').className = 'hint' + (!inRb ? ' warn' : '');
     $('#frh').textContent = !r && !fs.value.trim() ? 'Raum oder Stromkreis wird benötigt.' : (!inRb ? 'Raum steht nicht im Raumbuch – Excel zeigt dann einen Hinweis. Besser einen Raum aus der Liste wählen.' : '');
     // Vorschau: wohin kommt der Eintrag?
-    if (v != null && (r || fs.value.trim()) && x.inBlatt) {
+    if (S.p.manual) $('#ftg').innerHTML = v != null && (r || fs.value.trim()) ? `Aufmaß <b>${esc(weekLabel(weekOf($('#fd').value || todayISO())).split(' · ')[0])}</b> → Pos. <b>${esc(x.pos)}</b>${r ? ', Raum <b>' + esc(r) + '</b>' : ''}` : '<span class="muted">Ziel wird angezeigt, sobald Menge und Raum da sind.</span>';
+    else if (v != null && (r || fs.value.trim()) && x.inBlatt) {
       const tmp = { id: '__tmp', pos: x.pos, qty: v, raum: r, sk: fs.value.trim(), date: $('#fd').value || todayISO(), created: entry ? entry.created : Date.now() };
       const others = weekEntries(weekOf(tmp.date).key).filter(o => o.id !== (entry && entry.id));
       const L = layout(S.p, [...others, tmp]); const pl = L.place['__tmp'];
@@ -1726,6 +1932,7 @@ function openEntryForm({ pos, qty, raum, entry, date, noteText, onSaved }) {
       date: $('#fd').value || todayISO(), note: $('#fn').value.trim(), status: entry?.status || 'offen', created: entry?.created || Date.now(), updated: Date.now() };
     await DB.put('entries', rec); changed();
     S.entries = S.entries.filter(o => o.id !== rec.id).concat(rec); S.lastEntryId = rec.id; S.exportRes = null;
+    if (S.p.manual && rec.raum && !(S.p.rooms || []).includes(rec.raum)) { S.p.rooms = [...(S.p.rooms || []), rec.raum]; S.p._roomNorm = null; S.p._roomVocab = null; await saveProject(S.p); }   // neue Räume merken
     const pl = layout(S.p, weekEntries(weekOf(rec.date).key)).place[rec.id];
     closeSheet(); if (!entry && !onSaved) { S.q = ''; } if (onSaved) await onSaved(rec); render();
     toast(`<b>${fmt(v)} ${esc(x.unit)}</b> ${esc(x.text)}${pl ? `<br>→ ${esc(pl.name)}, Zeile ${pl.row}, Spalte ${pl.col}` : ''}`);
@@ -1976,7 +2183,8 @@ async function newNachweis() {
   const prev = (S.nachweise || []).slice().sort((a, b) => (b.created || 0) - (a.created || 0))[0];
   const maxNr = Math.max(0, ...(S.nachweise || []).map(x => +x.nr || 0)); const tplI = (await getVorlage('an'))?.info || {};
   const n = { id: uid(), projectId: S.p.id, nr: '', week: todayISO(), created: Date.now(), updated: Date.now(),
-    kunde: prev?.kunde || tplI.kunde || '', bauvorhaben: prev?.bauvorhaben || tplI.bauvorhaben || S.p.name, adresse: prev?.adresse || tplI.adresse || '',
+    ...(S.p.anKunde ? { kunde: S.p.anKunde.kunde || '', bauvorhaben: S.p.anKunde.bauvorhaben || S.p.name, adresse: S.p.anKunde.adresse || '' }
+      : { kunde: prev?.kunde || tplI.kunde || '', bauvorhaben: prev?.bauvorhaben || tplI.bauvorhaben || S.p.name, adresse: prev?.adresse || tplI.adresse || '' }),
     beschreibung: '', rows: [{ name: S.p.sign?.name || '', role: 'mont', h: Array(7).fill(''), z: {} }],
     anfahrtStd: prev?.anfahrtStd || '', anfahrtAnteilig: !!prev?.anfahrtAnteilig, km: '', kmAnteilig: !!prev?.kmAnteilig,
     material: [], beendet: '', sig: null, sent: [] };
@@ -2088,6 +2296,7 @@ function openNachweis(n, isNew) {
     <label class="f">Kunde</label><input class="i" id="anKu" value="${esc(n.kunde || '')}">
     <label class="f">Bauvorhaben</label><input class="i" id="anBv" value="${esc(n.bauvorhaben || '')}">
     <label class="f">Objektadresse</label><input class="i" id="anAd" value="${esc(n.adresse || '')}">
+    <label class="row small" style="gap:8px;margin:8px 2px 0"><input type="checkbox" id="anKuAll" checked style="width:20px;height:20px">Kunde, Bauvorhaben &amp; Adresse für alle Nachweise dieser Baustelle</label>
     <label class="f">Auftragsbeschreibung</label>
     <textarea class="i" id="anBe" rows="7" placeholder="Was wurde gemacht?">${esc(n.beschreibung || '')}</textarea>
     <h3>Stundennachweis</h3>
@@ -2114,6 +2323,8 @@ function openNachweis(n, isNew) {
 
   const read = () => {
     n.week = $('#anWk').value || n.week; n.kunde = $('#anKu').value.trim(); n.bauvorhaben = $('#anBv').value.trim(); n.adresse = $('#anAd').value.trim();
+    const k0 = S.p.anKunde || {}; if ($('#anKuAll')?.checked && (n.kunde || n.bauvorhaben || n.adresse) && (k0.kunde !== n.kunde || k0.bauvorhaben !== n.bauvorhaben || k0.adresse !== n.adresse))
+      setBaustellenKunde({ kunde: n.kunde, bauvorhaben: n.bauvorhaben, adresse: n.adresse }, n.id);
     n.beschreibung = $('#anBe').value; n.anfahrtStd = $('#anFs').value.trim(); n.anfahrtAnteilig = $('#anFsA').checked; n.km = $('#anKm').value.trim(); n.kmAnteilig = $('#anKmA').checked;
     n.rows = Array.from(document.querySelectorAll('#anRows .anrow')).map(el => ({ name: el.querySelector('.an-name').value.trim(), role: el.querySelector('.an-role').value,
       h: Array.from(el.querySelectorAll('.an-h')).map(i => i.value.trim()), z: Object.fromEntries(Array.from(el.querySelectorAll('.an-z')).map(i => [i.dataset.k, i.value.trim()])) }));
@@ -2338,7 +2549,7 @@ async function newBestellung() {
   const prev = (S.bestellungen || []).slice().sort((a, b) => (b.created || 0) - (a.created || 0))[0];
   const firma = await getFirma();
   return { id: uid(), projectId: S.p.id, datum: todayISO(), created: Date.now(), updated: Date.now(),
-    bauvorhaben: prev?.bauvorhaben || (await getVorlage('be'))?.info?.bauvorhaben || S.p.name, lieferanschrift: prev?.lieferanschrift || '', angebot: '', liefertermin: '',
+    bauvorhaben: prev?.bauvorhaben || S.p.anKunde?.bauvorhaben || (await getVorlage('be'))?.info?.bauvorhaben || S.p.name, lieferanschrift: prev?.lieferanschrift || '', angebot: '', liefertermin: '',
     monteur: prev?.monteur || S.p.sign?.name || '', mailTo: prev?.mailTo || '', rows: [{}, {}, {}], sent: [], titel: firma.bestellTitel };
 }
 async function saveBestellung(b) { b.updated = Date.now(); await DB.put('bestellungen', b); S.bestellungen = (S.bestellungen || []).filter(x => x.id !== b.id).concat(b); changed(); }
@@ -2591,6 +2802,7 @@ function renderListe() {
 
 /* ----- Blätter (Live-Ansicht der Excel) ----- */
 function renderBlaetter() {
+  if (S.p.manual) return renderManualSheet();
   const m = $('#main'); if (!S.listWeek) S.listWeek = curWeek().key;
   const L = layout(S.p, weekEntries(S.listWeek));
   const used = L.blaetter.filter(b => b.rows.some(r => r.raum || r.sk || Object.keys(r.cells).length));
@@ -3480,7 +3692,7 @@ async function buildWeekPack(wk, opt) {
   const p = S.p; const w = weekByKey(wk); const c = packContents(wk); const files = [], notes = [], marks = [];
   if (opt.auf && c.entries.length) {
     if (c.cur) { const sm = sigMeta(p, wk, Date.now()); const res = await buildXlsm(p, c.entries, { sigs: await renderSigs(sm) });
-      files.push({ buf: await res.blob.arrayBuffer(), name: aufmassFileName(p, w).replace('.xlsm', '_Zwischenstand.xlsm'), kind: 'Aufmaß (Zwischenstand)' }); }
+      files.push({ buf: await res.blob.arrayBuffer(), name: zwName(aufmassFileName(p, w)), kind: 'Aufmaß (Zwischenstand)' }); }
     else { for (let i = 0; Aufmass.busy && i < 150; i++) await new Promise(r => setTimeout(r, 200));
       await Aufmass.check(); const rec = await DB.get('aufmasse', p.id + '|' + wk);
       if (rec) { files.push({ buf: rec.file, name: rec.fileName, kind: 'Aufmaß' }); marks.push(via => markSent(rec, via)); }
@@ -3559,7 +3771,7 @@ function wireWeekPack() {
     const row = (k, label, n, extra) => `<label class="row small" style="gap:10px;margin:7px 2px;${n ? '' : 'opacity:.5'}"><input type="checkbox" data-po="${k}" ${opt[k] && n ? 'checked' : ''} ${n ? '' : 'disabled'} style="width:22px;height:22px"><span class="grow">${label}</span><span class="muted">${extra}</span></label>`;
     const sentAll = arr => arr.length && arr.every(x => x.sent?.length);
     $('#wpList').innerHTML =
-      row('auf', c.cur ? 'Aufmaß (Zwischenstand)' : 'Aufmaß', c.entries.length, c.entries.length ? `${c.entries.length} Einträge · ${fmtMin(sumMinutes(c.entries))}` : 'keine Einträge') +
+      row('auf', c.cur ? 'Aufmaß (Zwischenstand)' : 'Aufmaß', c.entries.length, c.entries.length ? `${c.entries.length} Einträge${S.p.manual ? '' : ' · ' + fmtMin(sumMinutes(c.entries))}` : 'keine Einträge') +
       row('an', 'Arbeitsnachweise', c.an.length, c.an.length ? `${c.an.length} · ${fmtH(c.an.reduce((a, n) => a + anHours(n), 0)) || 0} Std${sentAll(c.an) ? ' · versendet ✓' : ''}` : 'keine') +
       row('bt', 'Bautagesberichte', c.bt.length, c.bt.length ? `${c.bt.length} ${c.bt.length === 1 ? 'Tag' : 'Tage'}${c.bt.reduce((a, b) => a + berichtHours(b), 0) ? ' · ' + fmtH(c.bt.reduce((a, b) => a + berichtHours(b), 0)) + ' Std' : ''}${sentAll(c.bt) ? ' · versendet ✓' : ''}` : 'keine');
     $('#wpList').querySelectorAll('[data-po]').forEach(i => i.onchange = () => { opt[i.dataset.po] = i.checked; });
@@ -3924,7 +4136,7 @@ async function renderExport() {
   m.innerHTML = weekPackCard() + `
   <div class="card"><h2 style="margin-bottom:2px">Aufmaß ${esc(weekLabel(cw).split(' · ')[0])} <span class="pill">läuft</span></h2>
     <div class="muted small" style="margin-bottom:10px">${esc(weekLabel(cw).split(' · ')[1])} · wird am Montag, ${dm(weekOf(new Date(Date.parse(cw.to) + 86400000).toISOString().slice(0, 10)).from)} automatisch abgeschlossen</div>
-    <div class="kv"><span>Einträge</span><span>${cur.length}</span><span>Positionen</span><span>${new Set(cur.map(e => e.pos)).size}</span><span><b>Bauzeit</b></span><span>${fmtMin(sumMinutes(cur))}</span>
+    <div class="kv"><span>Einträge</span><span>${cur.length}</span><span>Positionen</span><span>${new Set(cur.map(e => e.pos)).size}</span>${p.manual ? '' : `<span><b>Bauzeit</b></span><span>${fmtMin(sumMinutes(cur))}</span>`}
       ${L.problems.length ? `<span class="neg">Nicht exportierbar</span><span class="neg">${L.problems.length}</span>` : ''}</div>
     <button class="btn block" id="xGo" style="margin-top:12px" ${cur.length ? '' : 'disabled'}>Zwischenstand als Excel</button>
     <div id="xOut"></div>
@@ -3950,10 +4162,12 @@ async function renderExport() {
     <p class="hint">Platzhalter: {kw} {zeitraum} {baustelle}</p>
     <button class="btn block" id="mSave">Speichern</button></div>
   <div class="card"><h3 style="margin-top:0">Vorlage &amp; LV</h3>
-    <p class="muted small" style="margin-top:0">Vorlage: ${esc(p.templateName)}<br>${esc((p.header.split('\n').find(l => /Letztes Aufmaß/.test(l)) || '').trim())}</p>
+    ${p.manual ? `<p class="muted small" style="margin-top:0">Eigene Baustelle ohne Büro-Datei: ${p.positions.length} Positionen, ${(p.rooms || []).length} Räume. Das Aufmaß wird als eigene Excel erzeugt (ohne Zeiten).</p>
+      <button class="btn primary block" id="xPos">Positionen &amp; Räume bearbeiten</button><div style="height:8px"></div>` : ''}
+    ${p.manual ? '' : `<p class="muted small" style="margin-top:0">Vorlage: ${esc(p.templateName)}<br>${esc(((p.header || '').split('\n').find(l => /Letztes Aufmaß/.test(l)) || '').trim())}</p>`}
     ${p.uncountedCells ? `<div class="target" style="margin:0 0 12px"><b>Hinweis zur Vorlage:</b> Auf ${p.uncounted.map(n => 'Blatt ' + n).join(', ')} stehen schon ${p.uncountedCells} Werte, die in der Excel aktuell <u>nicht</u> mitgezählt werden – vermutlich Reste vom letzten Aufmaß. Die App lässt sie stehen und trägt neue Mengen in eigene Zeilen ein.
       <label class="row" style="margin-top:8px;gap:8px"><input type="checkbox" id="xCnt" ${p.countExisting ? 'checked' : ''} style="width:20px;height:20px"> Altwerte trotzdem mitzählen</label></div>` : ''}
-    <button class="btn block" id="xTpl">Neue Aufmaß-Datei / LV laden</button>
+    <button class="btn block" id="xTpl">${p.manual ? 'Büro-Datei / LV laden' : 'Neue Aufmaß-Datei / LV laden'}</button>
     <p class="small muted">Jede Woche wird dieselbe Vorlage benutzt – drin stehen nur die Mengen dieser Woche. Die Spalte „bisher“ kommt aus der Vorlage; schickt das Büro eine neue, hier laden.</p></div>
   <div class="card" id="syncCard"><h3 style="margin-top:0">Automatische Sicherung</h3>
     <p class="small" id="syncLine"></p>
@@ -3974,7 +4188,7 @@ async function renderExport() {
   wireHelferCard(); wireWeekPack();
   $('#xGo').onclick = async () => {
     $('#xGo').disabled = true; $('#xGo').textContent = 'Erzeuge …';
-    try { const sm = sigMeta(p, cw.key, Date.now()); const res = await buildXlsm(p, cur, { sigs: await renderSigs(sm) }); S.curExport = { buf: await res.blob.arrayBuffer(), name: aufmassFileName(p, cw).replace('.xlsm', '_Zwischenstand.xlsm'), hash: weekHash(p, cur) + sigHash(sm) }; showCur(); }
+    try { const sm = sigMeta(p, cw.key, Date.now()); const res = await buildXlsm(p, cur, { sigs: await renderSigs(sm) }); S.curExport = { buf: await res.blob.arrayBuffer(), name: zwName(aufmassFileName(p, cw)), hash: weekHash(p, cur) + sigHash(sm) }; showCur(); }
     catch (err) { console.error(err); $('#xOut').innerHTML = `<p class="hint warn">Fehler: ${esc(err.message || err)}</p>`; }
     $('#xGo').disabled = false; $('#xGo').textContent = 'Zwischenstand als Excel';
   };
@@ -3994,6 +4208,7 @@ async function renderExport() {
   };
   if (Sync.configured()) Sync.refreshStatus().then(() => { const el = $('#mailState'); if (el && Sync.mailOk) el.innerHTML = '<b style="color:var(--ok)">Direktversand über den Pi ist eingerichtet ✓</b>'; });
   $('#xTpl').onclick = () => renderSetup({ replace: true });
+  if ($('#xPos')) $('#xPos').onclick = () => openPosEditor();
   const sl = () => { const i = syncInfo(); $('#syncLine').innerHTML = `<b class="${i.cls === 'ok' ? '' : 'neg'}" style="${i.cls === 'ok' ? 'color:var(--ok)' : ''}">${esc(i.long || '')}</b>`; };
   sl();
   $('#sTest').onclick = async () => {
@@ -4282,7 +4497,7 @@ async function openServerRestore() {
 async function restoreFromServer(pid) {
   try {
     const { project, current } = await (await Sync.get('/api/projekt/' + pid)).json();
-    const tpl = await (await Sync.get(`/api/vorlage/${pid}/${project.templateHash}`)).arrayBuffer();
+    const tpl = project.manual ? null : await (await Sync.get(`/api/vorlage/${pid}/${project.templateHash}`)).arrayBuffer();
     const p = { ...project, template: tpl }; delete p.metaHash;
     if (project.lvHash) { try { p.lvPdf = await (await Sync.get(`/api/lv/${pid}/${project.lvHash}`)).arrayBuffer(); } catch { p.lvPdf = null; } }
     const existing = await DB.byProject(pid); const have = new Set(existing.map(e => e.id));
@@ -4315,7 +4530,7 @@ function bufToB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i =
 function b64ToBuf(s) { const bin = atob(s); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b.buffer; }
 async function saveBackup() {
   const { template, lvPdf, ...rest } = S.p;
-  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: bufToB64(template), lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'),
+  const data = { app: 'aufmass', version: 1, saved: new Date().toISOString(), project: { ...rest, positions: rest.positions.map(({ _hay, _hayText, _words, _nospace, _posc, ...r }) => r), _use: undefined, _roomNorm: undefined, template: template ? bufToB64(template) : null, lvPdf: lvPdf ? bufToB64(lvPdf) : null }, entries: S.entries, notes: S.notes || [], nachweise: (S.nachweise || []).map(({ pdf, ...r }) => r), bestellungen: (S.bestellungen || []).map(({ pdf, ...r }) => r), berichte: S.berichte || [], aufgaben: await DB.aufgabenOf(p.id), plaene: await Promise.all((await DB.plaeneOf(p.id)).map(async ({ blob, pdf, ...r }) => ({ ...r, jpg: bufToB64(await blob.arrayBuffer()), ...(pdf ? { pdfB64: bufToB64(await pdf.arrayBuffer()) } : {}) }))), firma: await DB.get('kv', 'firma'),
     vorlagen: Object.fromEntries(Object.entries(await getVorlagen()).map(([k, v]) => [k, { ...v, buf: bufToB64(v.buf) }])) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const name = `Aufmass-Backup_${S.p.name.replace(/[^\wäöüÄÖÜß-]+/g, '_')}_${todayISO()}.json`;
@@ -4329,7 +4544,7 @@ function restoreBackup() {
     try {
       const data = JSON.parse(await inp.files[0].text());
       if (data.app !== 'aufmass') throw new Error('Keine Aufmaß-Backup-Datei');
-      const p = { ...data.project, template: b64ToBuf(data.project.template), lvPdf: data.project.lvPdf ? b64ToBuf(data.project.lvPdf) : null };
+      const p = { ...data.project, template: data.project.template ? b64ToBuf(data.project.template) : null, lvPdf: data.project.lvPdf ? b64ToBuf(data.project.lvPdf) : null };
       const exists = S.projects.find(x => x.id === p.id);
       if (exists && !confirm(`Baustelle „${p.name}“ gibt es schon. Mit dem Backup überschreiben?`)) return;
       if (exists) for (const e of await DB.byProject(p.id)) await DB.del('entries', e.id);
@@ -4372,7 +4587,7 @@ $('#syncPill').onclick = () => { S.tab = 'export'; render(); setTimeout(() => $(
 })();
 // für Tests
 window.__aufmass_getFirma = () => getFirma();
-window.__aufmass = { openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
+window.__aufmass = { buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
 </script>
 </body>
 </html>
