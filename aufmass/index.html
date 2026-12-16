@@ -1553,7 +1553,8 @@ function resultHTML(x) {
   return `<div class="res" data-pos="${esc(x.pos)}">
     <div class="grow"><div class="pos">${esc(x.pos)}</div><div class="tx">${esc(x.text)}</div>
       <div class="ti tlink" data-key="${esc(t.key)}">${esc(t.titel || t.bereich || 'Titel ' + t.key)} <span class="lvbtn">LV ›</span></div>${x.repl ? `<div class="ti neg">per Nachtrag ersetzt durch ${esc(x.repl)}</div>` : ''}</div>
-    <div class="q">${e ? `<b>${fmt(e)} ${esc(x.unit)}</b>jetzt<br>` : ''}Rest <span class="${rest < 0 ? 'neg' : ''}">${fmt(rest)}</span><br>LV ${fmt(x.L)} ${esc(x.unit)}</div>
+    <div class="q">${x.L || x.K ? `${e ? `<b>${fmt(e)} ${esc(x.unit)}</b>jetzt<br>` : ''}Rest <span class="${rest < 0 ? 'neg' : ''}">${fmt(rest)}</span><br>LV ${fmt(x.L)} ${esc(x.unit)}`
+      : `${e ? `<b>${fmt(e)} ${esc(x.unit)}</b>bisher` : `<span class="muted">${esc(x.unit)}</span>`}`}</div>
   </div>`;
 }
 
@@ -1666,7 +1667,7 @@ function mkManualPos(pos, text, unit, L, i) {
 function parseManualLines(text, start = 1) {
   const out = []; let n = start;
   for (const raw of String(text || '').split('\n')) {
-    let l = raw.trim(); if (!l) continue;
+    let l = raw.trim().replace(/^(\d{1,3})\.\s*\.(\d)/, '$1.00.$2'); if (!l) continue;   // „02. .002“ wie auf dem Büro-Blatt → 02.00.002
     let pos = null; const m = /^(\d{1,3}(?:\.\d{1,4}){0,3}[a-z]?)\s+(.+)$/i.exec(l); if (m && /\./.test(m[1])) { pos = m[1]; l = m[2]; }
     const parts = l.split(/\s*[;|\t]\s*/); let txt = parts[0], unit = parts[1] || '', L = parts[2] || '';
     if (!unit) { const u = /\s+(m²|m2|m|St|Stk|Stück|psch|h|Std|kg|Satz)\.?$/i.exec(txt); if (u) { unit = u[1]; txt = txt.slice(0, u.index); } }
