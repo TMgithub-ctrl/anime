@@ -3428,11 +3428,64 @@ function entriesToRows(datum) {
 }
 
 /* ---------- Bautagesberichte: Liste ---------- */
+/* ---------- Bautagesberichte aus Excel zurück in die App (eigene Vorlage, ein Blatt pro Tag) ---------- */
+async function readBerichtXlsx(buf) {
+  const wb = await openWorkbook(buf); const out = new Map();
+  for (const sh of wb.sheets) { if (!sh.path || !wb.zip.file(sh.path)) continue;
+    const doc = parseXml(await wb.zip.file(sh.path).async('string')); const L = btbLayout(doc, wb.ss);
+    const vals = new Map(); for (const c of Array.from(doc.getElementsByTagName('c'))) vals.set(c.getAttribute('r'), cellVal(c, wb.ss));
+    const v = ref => { const x = vals.get(ref); return x == null ? '' : x; }; const s = ref => String(v(ref)).trim(); const isX = ref => /^x$/i.test(s(ref));
+    // Datum: Text „15.12.2026 (Blatt 1/2)“ oder Excel-Datumszahl
+    let datum = null; const dv = v(L.datum);
+    if (typeof dv === 'number' && dv > 30000) datum = new Date(Date.UTC(1899, 11, 30) + dv * 86400000).toISOString().slice(0, 10);
+    else { const m = /(\d{1,2})\.(\d{1,2})\.(\d{2,4})/.exec(String(dv)); if (m) datum = `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    if (!datum) { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(sh.name || ''); if (m) datum = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    if (!datum) continue;
+    const leiter = (L.leiterLabel ? s(L.leiterLabel).replace(/^Baustellenleiter\s*:?\s*/i, '') : '') || s(L.leiter);
+    const anfahrt = s(L.anfahrt).replace(/^Anfahrt\w*\s*:?\s*/i, '').replace(/\s*(h|Std\.?|Stunden)\s*$/i, '');
+    const rows = []; const names = L.names;
+    for (let r = L.first; r <= L.last; r++) { const text = s(L.colText + r); const st = isX(L.colOffen + r) ? 'offen' : isX(L.colFertig + r) ? 'fertig' : '';
+      const who = L.workerCols.map((c, i) => isX(c + r) && names[i] ? names[i] : null).filter(Boolean);
+      if (text || st || who.length) rows.push({ text, st, who }); }
+    const hours = {}; L.workerCols.forEach((c, i) => { const n = typeof v(c + L.totalRow) === 'number' ? v(c + L.totalRow) : numDe(v(c + L.totalRow)); if (n && names[i]) hours[names[i]] = fmtH(n); });
+    const people = names.filter(n => n && (hours[n] || rows.some(r => r.who.includes(n))));
+    const b = out.get(datum) || { datum, leiter, anfahrt, baustelle: L.vals.baustelle || '', people: [], hours: {}, rows: [] };
+    b.rows.push(...rows); for (const p of people) if (!b.people.includes(p)) b.people.push(p);
+    for (const [k, x] of Object.entries(hours)) if (!numDe(b.hours[k])) b.hours[k] = x;
+    b.leiter ||= leiter; b.anfahrt ||= anfahrt; out.set(datum, b); }
+  return [...out.values()].sort((a, b) => a.datum.localeCompare(b.datum));
+}
+function openBerichtImport() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; let list;
+    try { list = await readBerichtXlsx(await f.arrayBuffer()); } catch (e) { console.error(e); toast('Datei konnte nicht gelesen werden: ' + esc(e.message || e), 5000); return; }
+    if (!list.length) { toast('In der Datei wurde kein Bautagesbericht erkannt (Datum fehlt?).', 5000); return; }
+    const have = d => (S.berichte || []).find(b => b.datum === d);
+    openSheet(`<div class="head"><div class="grow"><div style="font-weight:700;font-size:17px">Bautagesberichte übernehmen</div><div class="muted small">${esc(f.name)} → Baustelle <b>${esc(S.p.name)}</b></div></div><button class="x" id="bix">×</button></div>
+      ${list.map((b, i) => { const ex = have(b.datum); const tot = Object.values(b.hours).reduce((a, x) => a + numDe(x), 0);
+        return `<label class="card" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px"><input type="checkbox" data-bi="${i}" ${ex ? '' : 'checked'} style="width:22px;height:22px;margin-top:2px;flex:none">
+          <div class="grow"><b>${WOCHENTAG[new Date(b.datum + 'T12:00:00').getDay()]}, ${fmtDateShort(b.datum)}</b>${b.baustelle && norm(b.baustelle) !== norm(S.p.name) ? ` <span class="small muted">(${esc(b.baustelle)})</span>` : ''}
+            <div class="small">${b.people.map(p => esc(p) + (b.hours[p] ? ' ' + esc(b.hours[p]) : '')).join(' · ') || '<span class="muted">keine Personen</span>'}${tot ? ` <span class="muted">= ${fmtH(tot)} Std</span>` : ''}</div>
+            <div class="small muted">${b.rows.filter(r => r.text).map(r => '• ' + esc(r.text) + (r.st === 'fertig' ? ' ✓' : r.st === 'offen' ? ' (läuft)' : '')).join('<br>')}</div>
+            ${b.anfahrt || b.leiter ? `<div class="small muted">${b.leiter ? 'Leiter: ' + esc(b.leiter) : ''}${b.anfahrt ? (b.leiter ? ' · ' : '') + 'Anfahrt ' + esc(b.anfahrt) + ' h' : ''}</div>` : ''}
+            ${ex ? '<div class="small" style="color:var(--warn)">Für diesen Tag gibt es schon einen Bericht – Haken setzen, um ihn zu ersetzen.</div>' : ''}</div></label>`; }).join('')}
+      <button class="btn primary block" id="biGo" style="margin-top:8px">Übernehmen</button>`);
+    $('#bix').onclick = closeSheet;
+    $('#biGo').onclick = async () => { let n = 0;
+      for (const i of [...document.querySelectorAll('[data-bi]')].filter(x => x.checked).map(x => +x.dataset.bi)) { const b = list[i]; const ex = have(b.datum);
+        await saveBericht({ ...(ex ? { id: ex.id, created: ex.created } : { id: uid(), created: Date.now() }), projectId: S.p.id, datum: b.datum, leiter: b.leiter, anfahrt: b.anfahrt,
+          baustelle: b.baustelle || S.p.name, people: b.people, hours: b.hours, rows: b.rows.length ? b.rows : [{ text: '', st: '', who: [] }], sent: [] }); n++; }
+      closeSheet(); renderNotizen(); toast(n ? `${n} ${n === 1 ? 'Bautagesbericht' : 'Bautagesberichte'} übernommen` : 'Nichts übernommen'); };
+  };
+  inp.click();
+}
+
 function renderBerichtListe(m) {
   const list = nFilter('bt', S.berichte || []).slice().sort((a, b) => (b.datum || '').localeCompare(a.datum || '') || b.created - a.created);
   const weeks = new Map(); for (const b of list) { const w = weekOf(b.datum); (weeks.get(w.key) || weeks.set(w.key, { w, items: [] }).get(w.key)).items.push(b); }
   const today = (S.berichte || []).find(b => b.datum === todayISO());
   m.insertAdjacentHTML('beforeend', vorlagenCard('btb') + `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" id="btNew">${today ? 'Bericht von heute öffnen' : '+ Bautagesbericht für heute'}</button><button class="btn" id="btStd" title="Stunden pro Monat">⏱ Stunden</button></div>
+    <a href="#" class="small" id="btImp" style="display:block;margin:-4px 2px 12px">📥 Bautagesberichte aus Excel übernehmen</a>
     ${list.length ? [...weeks.values()].map(({ w, items }) => `<div class="row" style="margin:14px 2px 6px"><b class="grow">KW ${w.week} <span class="muted small">${dm(w.from)}–${dm(w.to)}${w.to.slice(0, 4)}</span></b>
         <button class="btn" data-btw="${w.key}" style="min-height:34px;padding:4px 10px;font-size:13px">Woche als Excel</button></div>
       ${items.map(b => { const h = berichtHours(b); const n = (b.rows || []).filter(r => r.text).length;
@@ -3443,6 +3496,7 @@ function renderBerichtListe(m) {
   wireVorlagenCard('btb', renderNotizen);
   $('#btNew').onclick = async () => openBericht(today || await newBericht(), !today);
   $('#btStd').onclick = () => openStunden();
+  $('#btImp').onclick = ev => { ev.preventDefault(); openBerichtImport(); };
   m.querySelectorAll('[data-bt]').forEach(el => el.onclick = () => openBericht(S.berichte.find(x => x.id === el.dataset.bt)));
   m.querySelectorAll('[data-btw]').forEach(btn => btn.onclick = async () => {
     const items = weeks.get(btn.dataset.btw).items; const tpl = await getVorlage('btb');
@@ -5348,7 +5402,7 @@ $('#syncPill').onclick = () => { S.tab = 'export'; render(); setTimeout(() => $(
 })();
 // für Tests
 window.__aufmass_getFirma = () => getFirma();
-window.__aufmass = { Fotos, GSich, importBackup, saveBackup, openRaumPicker, openRaumEntries, openFortschritt, progData, openStunden, stundenData, simpleXlsx, reminders, paintReminders, openGoogleRestore, hoursCheck, openHoursCheck, buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
+window.__aufmass = { readBerichtXlsx, Fotos, GSich, importBackup, saveBackup, openRaumPicker, openRaumEntries, openFortschritt, progData, openStunden, stundenData, simpleXlsx, reminders, paintReminders, openGoogleRestore, hoursCheck, openHoursCheck, buildManualXlsx, openPosEditor, setBaustellenKunde, openLvBrowser, renderTodo, addPlanFiles, exportPlanPdf, PV, buildWeekPack, packWeeks, HelferBox, boxScript, normHelfer, readHelferFile, openHelferImport, helferLink, buildNachweisDocx, buildBestellDocx, buildBerichtXlsx, addVorlagen, getVorlage, readVorlageInfo, noteToRows, newBericht, saveBericht, btbOpen, S, Sync, Aufmass, buildBestellPdf, parseNoteHours, noteToNachweis, buildNachweisPdf, getFirma, newNachweis, genBeschreibung, anToAufmass, noteSuggestions, parseImportLine, weekOf, weekByKey, parseTemplate, parseLVLines, layout, buildXlsm, searchPositions, norm };
 </script>
 </body>
 </html>
